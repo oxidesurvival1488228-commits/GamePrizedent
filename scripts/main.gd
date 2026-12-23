@@ -4,6 +4,7 @@ const HUD_SCENE := preload("res://scenes/mobile_hud.tscn")
 const BUILDING_SCENE := preload("res://scenes/building.tscn")
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const MOTORCADE_SCRIPT := preload("res://scripts/motorcade_manager.gd")
+const TERMINAL_SCRIPT := preload("res://scripts/presidential_terminal.gd")
 var player
 var hud
 var motorcade
@@ -15,6 +16,9 @@ var camera_offset := Vector3(12,8,12)
 var is_in_limo := false
 var save_path := "user://iron_mandate.cfg"
 var save_clock := 0.0
+var terminal_open := false
+var terminal_instance
+var government_desk: Node3D
 func _ready() -> void:
     _make_world()
     player = PLAYER_SCENE.instantiate()
@@ -26,6 +30,7 @@ func _ready() -> void:
     hud.decree_selected.connect(_on_decree_selected)
     hud.destination_selected.connect(_on_destination_selected)
     hud.vehicle_interact_pressed.connect(_on_vehicle_interact)
+    hud.desk_pressed.connect(_on_desk_pressed)
     player.set_hud(hud)
     _make_building(Vector3(0,0,-13),Vector3(12,8,8),"Министерство внутренних дел")
     _make_building(Vector3(-17,0,-5),Vector3(8,6,8),"Городская администрация")
@@ -33,6 +38,7 @@ func _ready() -> void:
     _make_building(Vector3(-25,0,-25),Vector3(9,7,9),"ФСБ")
     _make_building(Vector3(27,0,-27),Vector3(9,7,9),"Следственный комитет")
     _make_street_props()
+    _make_government_desk()
     _spawn_enemies()
     _spawn_motorcade()
     _spawn_cinematic_camera()
@@ -80,6 +86,40 @@ func _make_building(pos: Vector3,size: Vector3,title: String) -> void:
     trigger.position = pos+Vector3(0,1.5,size.z/2+2)
     trigger.building_title = title
     add_child(trigger)
+func _resolve_map_destination(requested: Vector3):
+    if absf(requested.x) > 42.0 or absf(requested.z) > 42.0:
+        return null
+    var origin := Vector3(requested.x,100.0,requested.z)
+    var target := Vector3(requested.x,-10.0,requested.z)
+    var query := PhysicsRayQueryParameters3D.create(origin,target)
+    query.collision_mask = 1
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return null
+    var point: Vector3 = hit.position
+    if point.y < -0.2 or point.y > 2.0:
+        return null
+    return Vector3(point.x,point.y+0.12,point.z)
+
+func _make_government_desk() -> void:
+    government_desk = Node3D.new()
+    government_desk.name = "GovernmentPresidentialDesk"
+    government_desk.position = Vector3(0,0,17)
+    add_child(government_desk)
+    government_desk.add_child(_visual_box(Vector3(3.2,0.18,1.4),Vector3(0,1.05,0),Color(0.24,0.12,0.055)))
+    government_desk.add_child(_visual_box(Vector3(0.18,1.0,0.18),Vector3(-1.35,0.5,0),Color(0.16,0.09,0.045)))
+    government_desk.add_child(_visual_box(Vector3(0.18,1.0,0.18),Vector3(1.35,0.5,0),Color(0.16,0.09,0.045)))
+    government_desk.add_child(_visual_box(Vector3(1.0,0.06,0.65),Vector3(0,1.18,-0.1),Color(0.02,0.035,0.05)))
+    var area := Area3D.new()
+    area.name = "DeskInteractionZone"
+    var shape_node := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(4.5,2.5,4.0)
+    shape_node.shape = shape
+    shape_node.position.y = 1.2
+    area.add_child(shape_node)
+    government_desk.add_child(area)
+
 func _make_street_props() -> void:
     for i in range(8):
         var x := -25.0 if i%2==0 else 25.0
@@ -215,6 +255,31 @@ func _load_game() -> void:
 func _notification(what: int) -> void:
     if (what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED) and is_instance_valid(player) and is_instance_valid(hud):
         _save_game()
+
+func _on_desk_pressed() -> void:
+    if terminal_open or is_in_limo:
+        return
+    terminal_open = true
+    player.set_control_enabled(false)
+    player.camera.current = false
+    terminal_instance = CanvasLayer.new()
+    terminal_instance.set_script(TERMINAL_SCRIPT)
+    terminal_instance.rating = hud.current_rating
+    add_child(terminal_instance)
+    terminal_instance.decree_signed.connect(_on_terminal_decree_signed)
+    terminal_instance.terminal_closed.connect(_on_terminal_closed)
+    hud.show_desk_interact(false)
+
+func _on_terminal_decree_signed(decree: Dictionary) -> void:
+    hud.current_rating = int(terminal_instance.rating)
+    hud.update_health(player.health,player.max_health)
+    hud.set_objective("Подписан документ: "+str(decree.get("name","Указ")))
+
+func _on_terminal_closed() -> void:
+    terminal_open = false
+    player.camera.current = true
+    player.set_control_enabled(true)
+    _save_game()
 
 func _on_interact(building_title: String) -> void:
     hud.open_inspection(building_title)
