@@ -3,15 +3,23 @@ extends CharacterBody3D
 @export var walk_speed := 5.0
 @export var run_speed := 8.0
 @export var mouse_sensitivity := 0.0025
+@export var max_health := 100.0
+@export var weapon_damage := 35.0
+@export var weapon_range := 45.0
+@export var fire_interval := 0.22
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var hud: CanvasLayer
 var joystick_vector := Vector2.ZERO
+var health := 100.0
+var fire_clock := 0.0
 
 @onready var head: Node3D = $Head
+@onready var camera: Camera3D = $Head/Camera3D
 
 func _ready() -> void:
     add_to_group("player")
+    health = max_health
     _ensure_input_actions()
     if not OS.has_feature("android"):
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -30,11 +38,14 @@ func _ensure_input_actions() -> void:
         var event := InputEventKey.new()
         event.physical_keycode = keys[action]
         InputMap.action_add_event(action, event)
+    if not InputMap.has_action("fire"):
+        InputMap.add_action("fire")
 
 func set_hud(value: CanvasLayer) -> void:
     hud = value
     hud.joystick_changed.connect(_on_joystick_changed)
     hud.look_dragged.connect(_on_look_dragged)
+    hud.update_health(health, max_health)
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -42,7 +53,16 @@ func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed:
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+func _process(delta: float) -> void:
+    fire_clock = maxf(0.0, fire_clock - delta)
+    if Input.is_action_pressed("fire") and fire_clock <= 0.0 and health > 0.0:
+        fire_clock = fire_interval
+        _fire_weapon()
+
 func _physics_process(delta: float) -> void:
+    if health <= 0.0:
+        velocity = Vector3.ZERO
+        return
     if not is_on_floor():
         velocity.y -= gravity * delta
     var keyboard := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -54,6 +74,27 @@ func _physics_process(delta: float) -> void:
     velocity.x = direction.x * speed
     velocity.z = direction.z * speed
     move_and_slide()
+
+func _fire_weapon() -> void:
+    var origin := camera.global_position
+    var end := origin + (-camera.global_transform.basis.z * weapon_range)
+    var query := PhysicsRayQueryParameters3D.create(origin, end)
+    query.exclude = [get_rid()]
+    var result := get_world_3d().direct_space_state.intersect_ray(query)
+    if result.is_empty():
+        return
+    var hit: Object = result.get("collider")
+    if hit != null and hit.has_method("take_damage"):
+        hit.take_damage(weapon_damage)
+
+func take_damage(amount: float) -> void:
+    if health <= 0.0:
+        return
+    health = maxf(0.0, health - amount)
+    if hud != null:
+        hud.update_health(health, max_health)
+    if health <= 0.0 and hud != null:
+        hud.set_objective("Вы выведены из строя. Требуется перезапуск миссии.")
 
 func _on_joystick_changed(value: Vector2) -> void:
     joystick_vector = value
