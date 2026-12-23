@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=17 format=3]
 
 [sub_resource type="CapsuleMesh" id="M0"]
 radius = 0.31
