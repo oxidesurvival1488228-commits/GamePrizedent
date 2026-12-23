@@ -8,6 +8,7 @@ const PRESIDENT_NAME := "Александр Воронцов"
 const CITY_DEFAULT := "Новоград"
 const DATE_DEFAULT := "23 декабря 2026 года"
 const BORDER := Color(0.35,0.07,0.12)
+# TODO assets: assets/ui/decree_crest.svg, decree_seal.svg, decree_signature.png, decree_building.svg. Current art is procedural.
 var document_data: Dictionary = {}
 var seal_applied := false
 var already_signed := false
@@ -34,11 +35,11 @@ func _build() -> void:
     center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(center)
     var outer := VBoxContainer.new()
-    outer.custom_minimum_size = Vector2(700,900)
+    outer.custom_minimum_size = Vector2(540,710)
     outer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     center.add_child(outer)
     paper = PanelContainer.new()
-    paper.custom_minimum_size = Vector2(650,820)
+    paper.custom_minimum_size = Vector2(470,665)
     paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
     paper.add_theme_stylebox_override("panel",_paper_style())
     outer.add_child(paper)
@@ -105,6 +106,7 @@ func _build() -> void:
     signature_row.add_child(sign_col)
     signature_node = Label.new()
     signature_node.text = "________________________"
+    signature_node.modulate.a = 0.15
     signature_node.add_theme_font_size_override("font_size",22)
     sign_col.add_child(signature_node)
     sign_col.add_child(_label("Президент Республики Велория",10))
