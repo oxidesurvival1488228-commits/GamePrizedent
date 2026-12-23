@@ -113,7 +113,7 @@ func take_damage(amount: float) -> void:
         return
     health -= amount
     if is_instance_valid(npc_profile) and npc_profile.has_method("react_to_attack"):
-        npc_profile.react_to_attack()
+        npc_profile.call("react_to_attack")
     if health <= 0.0:
         state = State.DEAD
         remove_from_group("enemies")
