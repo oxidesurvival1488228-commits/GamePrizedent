@@ -5,6 +5,7 @@ signal interact_pressed(building_title: String)
 signal decree_selected(decree_name: String, effect: int)
 signal destination_selected(destination_id: String, world_position: Vector3)
 signal vehicle_interact_pressed
+signal desk_pressed
 var is_running := false
 var nearby_building := ""
 var current_rating := 55
@@ -20,6 +21,7 @@ var fade_rect: ColorRect
 var map_canvas: Control
 var free_marker: Label
 var vehicle_button: Button
+var desk_button: Button
 var map_open := false
 var points := [
  {"id":"mvd","title":"МВД","pos":Vector3(0,0,-13),"screen":Vector2(270,115)},
@@ -70,6 +72,9 @@ func _build_ui() -> void:
     vehicle_button = _button(root,"СЕСТЬ В ЛИМУЗИН",Vector2(850,425),Vector2(250,58))
     vehicle_button.visible = false
     vehicle_button.pressed.connect(func(): vehicle_interact_pressed.emit())
+    desk_button = _button(root,"СЕСТЬ ЗА СТОЛ",Vector2(850,350),Vector2(250,58))
+    desk_button.visible = false
+    desk_button.pressed.connect(func(): desk_pressed.emit())
     var decree := _button(root,"УКАЗЫ",Vector2(1090,480),Vector2(150,58))
     decree.pressed.connect(func(): open_inspection("Президентская канцелярия"))
     panel = PanelContainer.new()
@@ -152,6 +157,9 @@ func _on_map_input(event: InputEvent) -> void:
     await get_tree().create_timer(0.35).timeout
     destination_selected.emit("custom",Vector3(world_x,0,world_z))
     close_map()
+
+func show_desk_interact(show: bool) -> void:
+    desk_button.visible = show
 
 func show_vehicle_interact(show: bool, inside: bool = false) -> void:
     vehicle_button.visible = show
