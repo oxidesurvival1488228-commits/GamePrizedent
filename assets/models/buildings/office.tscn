@@ -1,0 +1,159 @@
+[gd_scene load_steps=14 format=3]
+
+[sub_resource type="BoxMesh" id="M0"]
+size = Vector3(12, 8, 12)
+
+[sub_resource type="StandardMaterial3D" id="C0"]
+albedo_color = Color(0.43, 0.48, 0.53, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M1"]
+size = Vector3(12.5, 0.35, 12.5)
+
+[sub_resource type="StandardMaterial3D" id="C1"]
+albedo_color = Color(0.22, 0.25, 0.29, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M2"]
+size = Vector3(2, 2.7, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="C2"]
+albedo_color = Color(0.025, 0.035, 0.05, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M3"]
+size = Vector3(3, 0.22, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="C3"]
+albedo_color = Color(0.22, 0.25, 0.29, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M4"]
+size = Vector3(6, 0.8, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="C4"]
+albedo_color = Color(0.22, 0.25, 0.29, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M5"]
+size = Vector3(1.25, 1.2, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="C5"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M6"]
+size = Vector3(1.25, 1.2, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="C6"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M7"]
+size = Vector3(1.25, 1.2, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="C7"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M8"]
+size = Vector3(1.25, 1.2, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="C8"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M9"]
+size = Vector3(1.25, 1.2, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="C9"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M10"]
+size = Vector3(1.25, 1.2, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="C10"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M11"]
+size = Vector3(1.25, 1.2, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="C11"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M12"]
+size = Vector3(1.25, 1.2, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="C12"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[node name="GovernmentOffice" type="Node3D"]
+
+[node name="MainStructure" type="MeshInstance3D" parent="."]
+mesh = SubResource("M0")
+material_override = SubResource("C0")
+position = Vector3(0, 4, 0)
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+mesh = SubResource("M1")
+material_override = SubResource("C1")
+position = Vector3(0, 8.15, 0)
+
+[node name="Entrance" type="MeshInstance3D" parent="."]
+mesh = SubResource("M2")
+material_override = SubResource("C2")
+position = Vector3(0, 1.35, 6.12)
+
+[node name="EntranceCanopy" type="MeshInstance3D" parent="."]
+mesh = SubResource("M3")
+material_override = SubResource("C3")
+position = Vector3(0, 2.9, 6.35)
+
+[node name="SignPanel" type="MeshInstance3D" parent="."]
+mesh = SubResource("M4")
+material_override = SubResource("C4")
+position = Vector3(0, 6.9, 6.12)
+
+[node name="Window-4_3.3" type="MeshInstance3D" parent="."]
+mesh = SubResource("M5")
+material_override = SubResource("C5")
+position = Vector3(-4, 3.3, 6.12)
+
+[node name="Window-4_5.4" type="MeshInstance3D" parent="."]
+mesh = SubResource("M6")
+material_override = SubResource("C6")
+position = Vector3(-4, 5.4, 6.12)
+
+[node name="Window-1.5_3.3" type="MeshInstance3D" parent="."]
+mesh = SubResource("M7")
+material_override = SubResource("C7")
+position = Vector3(-1.5, 3.3, 6.12)
+
+[node name="Window-1.5_5.4" type="MeshInstance3D" parent="."]
+mesh = SubResource("M8")
+material_override = SubResource("C8")
+position = Vector3(-1.5, 5.4, 6.12)
+
+[node name="Window1.5_3.3" type="MeshInstance3D" parent="."]
+mesh = SubResource("M9")
+material_override = SubResource("C9")
+position = Vector3(1.5, 3.3, 6.12)
+
+[node name="Window1.5_5.4" type="MeshInstance3D" parent="."]
+mesh = SubResource("M10")
+material_override = SubResource("C10")
+position = Vector3(1.5, 5.4, 6.12)
+
+[node name="Window4_3.3" type="MeshInstance3D" parent="."]
+mesh = SubResource("M11")
+material_override = SubResource("C11")
+position = Vector3(4, 3.3, 6.12)
+
+[node name="Window4_5.4" type="MeshInstance3D" parent="."]
+mesh = SubResource("M12")
+material_override = SubResource("C12")
+position = Vector3(4, 5.4, 6.12)
