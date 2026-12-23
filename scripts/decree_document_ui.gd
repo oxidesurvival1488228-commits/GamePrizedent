@@ -139,8 +139,10 @@ func _populate() -> void:
     var number := int(document_data.get("number",1))
     var title := str(document_data.get("title","Без названия"))
     var goal := str(document_data.get("preamble_goal","обеспечение устойчивой работы государственных институтов"))
-    get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/DocumentTitle").text = title.to_upper()
-    get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/Preamble").text = "Я, действующий %s, %s, руководствуясь полномочиями, установленными законодательством Республики Велория, с целью %s, постановляю:" % [PRESIDENT_TITLE,str(document_data.get("signer_name",PRESIDENT_NAME)),goal]
+    var title_label := get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/DocumentTitle") as Label
+    title_label.text = title.to_upper()
+    var preamble_label := get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/Preamble") as RichTextLabel
+    preamble_label.text = "Я, действующий %s, %s, руководствуясь полномочиями, установленными законодательством Республики Велория, с целью %s, постановляю:" % [PRESIDENT_TITLE,str(document_data.get("signer_name",PRESIDENT_NAME)),goal]
     var clauses: Array = document_data.get("clauses",[])
     var lines := ""
     for i in range(clauses.size()):
@@ -148,8 +150,10 @@ func _populate() -> void:
     lines += "[b]%d.[/b] Настоящий указ вступает в силу со дня подписания, если отдельным пунктом не установлен иной срок.\n\n" % [clauses.size()+1]
     lines += "Эффект рейтинга: %+d. Изменение порядка: %+d." % [int(document_data.get("rating_effect",0)),int(document_data.get("order_effect",0))]
     clauses_label.text = lines
-    get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/NumberLabel").text = "Executive Order № %03d" % number
-    get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/CityDate").text = "%s, %s" % [str(document_data.get("city",CITY_DEFAULT)),str(document_data.get("date",DATE_DEFAULT))]
+    var number_label := get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/NumberLabel") as Label
+    number_label.text = "Executive Order № %03d" % number
+    var city_date_label := get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/CityDate") as Label
+    city_date_label.text = "%s, %s" % [str(document_data.get("city",CITY_DEFAULT)),str(document_data.get("date",DATE_DEFAULT))]
 func _sign() -> void:
     if already_signed:
         return
