@@ -227,7 +227,7 @@ func _drive_personal_car(delta: float) -> void:
     personal_car.rotate_y(-input_vector.x * delta * 1.8)
     var forward := -personal_car.global_transform.basis.z
     var speed := 13.0 if Input.is_action_pressed("run") or hud.is_running else 8.0
-    personal_car.global_position += forward * input_vector.y * speed * delta
+    personal_car.global_position += forward * -input_vector.y * speed * delta
     personal_car.global_position.y = 0.1
     player.global_position = personal_car.global_position
 
