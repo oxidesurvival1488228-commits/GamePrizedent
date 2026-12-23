@@ -424,4 +424,4 @@ func apply_decree(title: String,effect: int) -> void:
 func _play_ui_click() -> void:
     var audio := get_tree().get_first_node_in_group("game_audio")
     if audio != null and audio.has_method("play_sfx"):
-        audio.play_sfx("ui")
+        audio.call("play_sfx","ui")
