@@ -13,6 +13,7 @@ signal reload_pressed
 signal operation_selected(operation_id: String)
 signal restart_pressed
 signal operation_report_closed
+signal phone_pressed
 var is_running := false
 var nearby_building := ""
 var current_rating := 55
@@ -74,6 +75,11 @@ func _build_ui() -> void:
     identity_card.custom_minimum_size = Vector2(180,44)
     identity_card.pressed.connect(func(): identity_card_pressed.emit())
     top.add_child(identity_card)
+    var phone_button := Button.new()
+    phone_button.text = "ТЕЛЕФОН"
+    phone_button.custom_minimum_size = Vector2(125,44)
+    phone_button.pressed.connect(func(): phone_pressed.emit())
+    top.add_child(phone_button)
     objective_label = Label.new()
     objective_label.position = Vector2(18,66)
     objective_label.add_theme_font_size_override("font_size",18)
@@ -139,18 +145,25 @@ func _build_ui() -> void:
     land.size = Vector2(580,390)
     land.mouse_filter = Control.MOUSE_FILTER_IGNORE
     canvas.add_child(land)
-    for road_data in [[Vector2(0,175),Vector2(580,28)],[Vector2(260,0),Vector2(34,390)],[Vector2(60,40),Vector2(460,18)]]:
+    for x_world in [-26.0,0.0,26.0]:
         var road := ColorRect.new()
-        road.position = road_data[0]
-        road.size = road_data[1]
+        road.position = Vector2((x_world+40.0)/80.0*580.0-29.0,0)
+        road.size = Vector2(58,390)
+        road.color = Color(0.32,0.34,0.35)
+        road.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        canvas.add_child(road)
+    for z_world in [-30.0,-5.0,20.0]:
+        var road := ColorRect.new()
+        road.position = Vector2(0,(z_world+40.0)/80.0*390.0-19.5)
+        road.size = Vector2(580,39)
         road.color = Color(0.32,0.34,0.35)
         road.mouse_filter = Control.MOUSE_FILTER_IGNORE
         canvas.add_child(road)
     for point in points:
         var marker := Button.new()
         marker.text = "● "+str(point.title)
-        marker.position = point.screen
-        marker.size = Vector2(150,42)
+        marker.position = Vector2((point.pos.x+40.0)/80.0*580.0-45.0,(point.pos.z+40.0)/80.0*390.0-18.0)
+        marker.size = Vector2(150,38)
         var point_id: String = point.id
         var point_pos: Vector3 = point.pos
         marker.pressed.connect(func(): destination_selected.emit(point_id,point_pos); close_map())
@@ -182,8 +195,8 @@ func _on_map_input(event: InputEvent) -> void:
         local_pos = event.position
     if not tap or local_pos.x < 0 or local_pos.y < 0 or local_pos.x > 580 or local_pos.y > 390:
         return
-    var world_x := (local_pos.x / 580.0 - 0.5) * 80.0
-    var world_z := (local_pos.y / 390.0 - 0.5) * 80.0
+    var world_x := (local_pos.x / 580.0) * 80.0 - 40.0
+    var world_z := (local_pos.y / 390.0) * 80.0 - 40.0
     free_marker.position = local_pos - Vector2(10,25)
     free_marker.visible = true
     destination_selected.emit("custom",Vector3(world_x,0,world_z))
