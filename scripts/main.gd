@@ -48,6 +48,7 @@ func _ready() -> void:
     city_system.set_script(CITY_SCRIPT)
     add_child(city_system)
     city_system.setup(player)
+    player.gunshot.connect(city_system.on_gunshot)
     phone = CanvasLayer.new()
     phone.set_script(PHONE_SCRIPT)
     add_child(phone)
@@ -461,6 +462,8 @@ func _on_present_identity() -> void:
         hud.set_objective("Удостоверение Президента Республики Велория действительно.")
 
 func _activate_emergency_checkpoints() -> void:
+    if is_instance_valid(city_system):
+        city_system.on_emergency()
     if is_instance_valid(phone):
         phone.add_news("В Новограде введено чрезвычайное положение.")
         phone.add_call("МВД: режим ЧП активирован, посты развёрнуты.")
