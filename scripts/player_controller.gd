@@ -107,7 +107,7 @@ func _fire_weapon() -> void:
         return
     var hit: Object = result.get("collider")
     if hit != null and hit.has_method("take_damage"):
-        hit.take_damage(weapon_damage)
+        hit.call("take_damage",weapon_damage)
     elif hit is Area3D:
         var npc_parent := (hit as Area3D).get_parent()
         if npc_parent != null and npc_parent.has_method("take_damage"):
