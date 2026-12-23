@@ -46,7 +46,11 @@ func _spawn_convoy() -> void:
 func park_at_government() -> void:
     for i in range(vehicles.size()):
         var car := vehicles[i]
-        car.position = parking_position + Vector3((i % 2) * 3.2 - 1.6, 0, float(i) * 5.0)
+        if car == limo:
+            car.position = parking_position
+        else:
+            var slot := i if i < 8 else i - 1
+            car.position = parking_position + Vector3(-4.0 if slot % 2 == 0 else 4.0, 0, -float(slot / 2 + 1) * 5.2)
         car.rotation.y = PI
 
 func play_route(world_points: Array[Vector3]) -> void:
