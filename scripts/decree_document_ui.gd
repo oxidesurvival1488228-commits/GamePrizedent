@@ -57,7 +57,9 @@ func _build() -> void:
     var brand := _center_label(BRAND,19,true)
     page.add_child(brand)
     page.add_child(_center_label(OFFICE,12,true))
-    page.add_child(_center_label("Executive Order № —",14,true))
+    var number_label := _center_label("Executive Order № —",14,true)
+    number_label.name = "NumberLabel"
+    page.add_child(number_label)
     page.add_child(_center_label("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",10,false))
     var scroll := ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -143,7 +145,7 @@ func _populate() -> void:
     lines += "[b]%d.[/b] Настоящий указ вступает в силу со дня подписания, если отдельным пунктом не установлен иной срок.\n\n" % [clauses.size()+1]
     lines += "Эффект рейтинга: %+d. Изменение порядка: %+d." % [int(document_data.get("rating_effect",0)),int(document_data.get("order_effect",0))]
     clauses_label.text = lines
-    get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/CityDate").text = "%s, %s" % [str(document_data.get("city",CITY_DEFAULT)),str(document_data.get("date",DATE_DEFAULT))]
+    get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/NumberLabel").text = "Executive Order № %03d" % number\n    get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/CityDate").text = "%s, %s" % [str(document_data.get("city",CITY_DEFAULT)),str(document_data.get("date",DATE_DEFAULT))]
     get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/Label").text = "Executive Order № %03d" % number
 func _sign() -> void:
     if already_signed:
