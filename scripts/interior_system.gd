@@ -93,6 +93,12 @@ func _zone(parent: Node3D,label: String,pos: Vector3) -> void:
     shape.shape = box
     area.add_child(shape)
     parent.add_child(area)
+    area.body_entered.connect(func(body: Node3D):
+        if body.is_in_group("player"):
+            var hud := get_tree().get_first_node_in_group("mobile_hud")
+            if hud != null:
+                hud.set_objective("Зона: "+label+". Доступны служебные действия по этому месту.")
+    )
     var text := Label3D.new()
     text.text = label
     text.position = pos+Vector3(0,1.4,0)
@@ -122,8 +128,8 @@ func enter_building(title: String,player: CharacterBody3D) -> bool:
     active_room = key
     for room_key in room_nodes:
         (room_nodes[room_key] as Node3D).visible = room_key == key
-    player.set_control_enabled(false)
     player.global_position = (room_nodes[key] as Node3D).global_position + Vector3(0,0.1,3.8)
+    player.set_control_enabled(true)
     player.velocity = Vector3.ZERO
     player.camera.current = true
     _show_exit_button()
