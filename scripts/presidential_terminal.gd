@@ -16,7 +16,7 @@ var detail: RichTextLabel
 var status: Label
 var list_box: VBoxContainer
 var journal_mode := false
-var document_instance: Control
+var document_instance
 func _ready() -> void:
     layer = 30
     _build()
