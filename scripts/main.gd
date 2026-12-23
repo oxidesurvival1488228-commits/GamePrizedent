@@ -216,7 +216,7 @@ func _update_nearest_npc() -> void:
 
 func _spawn_bodyguards() -> void:
     for i in range(3):
-        var guard := Node3D.new()
+        var guard := CharacterBody3D.new()
         guard.set_script(BODYGUARD_SCRIPT)
         guard.set("follow_index",i)
         guard.position = Vector3(-2.0+float(i)*2.0,0.1,25.0+float(i))
