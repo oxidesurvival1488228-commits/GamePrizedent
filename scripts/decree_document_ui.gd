@@ -172,7 +172,7 @@ func _stamp() -> void:
     seal_applied = true
     var audio := get_tree().get_first_node_in_group("game_audio")
     if audio != null and audio.has_method("play_sfx"):
-        audio.play_sfx("stamp")
+        audio.call("play_sfx","stamp")
     var tween := create_tween()
     tween.tween_property(seal_node,"modulate:a",1.0,0.35)
     tween.tween_property(seal_node,"scale",Vector2.ONE*1.12,0.12)
