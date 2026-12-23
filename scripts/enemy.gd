@@ -1,6 +1,8 @@
 extends CharacterBody3D
 
-enum State { PATROL, CHASE, ATTACK, DEAD }
+enum State { PATROL, CHASE, ATTACK, COVER, DEAD }
+enum EnemyType { SHOOTER, RUNNER, HEAVY }
+@export_enum("Стрелок","Бегун","Тяжёлый") var enemy_type := EnemyType.SHOOTER
 
 @export var max_health := 60.0
 @export var move_speed := 2.4
@@ -19,9 +21,34 @@ var patrol_clock := 0.0
 var attack_clock := 0.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var npc_profile: Node3D
+var cover_target: Node3D
+var cover_clock := 0.0
+var is_captured := false
 
 func _ready() -> void:
     add_to_group("enemies")
+    match enemy_type:
+        EnemyType.SHOOTER:
+            max_health = 55.0
+            move_speed = 2.2
+            chase_speed = 3.0
+            attack_range = 15.0
+            attack_damage = 7.0
+            attack_interval = 1.4
+        EnemyType.RUNNER:
+            max_health = 42.0
+            move_speed = 4.0
+            chase_speed = 6.0
+            attack_range = 1.8
+            attack_damage = 13.0
+            attack_interval = 0.85
+        EnemyType.HEAVY:
+            max_health = 150.0
+            move_speed = 1.2
+            chase_speed = 2.0
+            attack_range = 2.2
+            attack_damage = 18.0
+            attack_interval = 1.6
     health = max_health
     patrol_origin = global_position
     _choose_patrol_goal()
@@ -60,6 +87,10 @@ func _physics_process(delta: float) -> void:
         distance = global_position.distance_to(target.global_position)
     if distance <= attack_range:
         state = State.ATTACK
+    elif distance <= detection_range and enemy_type == EnemyType.SHOOTER:
+        if not is_instance_valid(cover_target):
+            cover_target = _find_cover()
+        state = State.COVER if is_instance_valid(cover_target) else State.CHASE
     elif distance <= detection_range:
         state = State.CHASE
     else:
@@ -71,6 +102,8 @@ func _physics_process(delta: float) -> void:
             _move_towards(target.global_position, chase_speed)
         State.ATTACK:
             _attack(delta)
+        State.COVER:
+            _use_cover(delta)
     move_and_slide()
 
 func _patrol(delta: float) -> void:
@@ -96,6 +129,43 @@ func _move_towards(point: Vector3, speed: float) -> void:
         velocity.x = move_toward(velocity.x, 0.0, speed)
         velocity.z = move_toward(velocity.z, 0.0, speed)
 
+func _find_cover() -> Node3D:
+    var best: Node3D
+    var best_distance := 12.0
+    for node in get_tree().get_nodes_in_group("ai_cover"):
+        if node is Node3D:
+            var d := global_position.distance_to(node.global_position)
+            if d < best_distance:
+                best_distance = d
+                best = node
+    return best
+
+func _use_cover(delta: float) -> void:
+    if not is_instance_valid(cover_target) or not is_instance_valid(target):
+        state = State.CHASE
+        return
+    cover_clock -= delta
+    var behind := cover_target.global_position + (cover_target.global_position-target.global_position).normalized()*2.0
+    if global_position.distance_to(behind) > 1.0:
+        _move_towards(behind,chase_speed)
+    else:
+        velocity.x = move_toward(velocity.x,0.0,chase_speed)
+        velocity.z = move_toward(velocity.z,0.0,chase_speed)
+        if cover_clock <= 0.0:
+            cover_clock = attack_interval
+            if global_position.distance_to(target.global_position) <= detection_range and target.has_method("take_damage"):
+                target.take_damage(attack_damage)
+
+func arrest() -> bool:
+    if state == State.DEAD or is_captured:
+        return false
+    is_captured = true
+    state = State.DEAD
+    remove_from_group("enemies")
+    remove_from_group("mission_enemies")
+    queue_free()
+    return true
+
 func _attack(delta: float) -> void:
     velocity.x = move_toward(velocity.x, 0.0, chase_speed)
     velocity.z = move_toward(velocity.z, 0.0, chase_speed)
@@ -117,6 +187,7 @@ func take_damage(amount: float) -> void:
     if health <= 0.0:
         state = State.DEAD
         remove_from_group("enemies")
+        remove_from_group("mission_enemies")
         velocity = Vector3.ZERO
         var mesh_instance := get_child(0) as MeshInstance3D
         if mesh_instance:
