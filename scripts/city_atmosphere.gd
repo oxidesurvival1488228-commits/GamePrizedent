@@ -8,6 +8,8 @@ var rainy := false
 var rain: GPUParticles3D
 var player: Node3D
 var pedestrians: Array[Node3D] = []
+var night_lamps: Array[OmniLight3D] = []
+const NPC_SCRIPT := preload("res://scripts/npc_dialogue.gd")
 var district_data := [
  {"name":"Центр","bounds":"x −12…12, z 8…38","center":Vector3(0,0,22),"color":Color(0.18,0.32,0.48),"height":12.0},
  {"name":"Деловой и силовой","bounds":"x −38…38, z −18…8","center":Vector3(0,0,-8),"color":Color(0.25,0.34,0.42),"height":9.0},
@@ -43,6 +45,8 @@ func _process(delta: float) -> void:
     if weather_timer >= 95.0:
         weather_timer = 0.0
         set_weather(not rainy)
+    for lamp in night_lamps:
+        lamp.light_energy = 1.15 if daylight < 0.32 else 0.0
     _update_pedestrians(delta)
 func _build_roads() -> void:
     for x in [-26.0,0.0,26.0]:
@@ -142,9 +146,7 @@ func _build_lamps() -> void:
             light.light_energy = 0.0
             light.omni_range = 9.0
             add_child(light)
-            light.set_meta("night_lamp",true)
-            if sun:
-                pass
+            night_lamps.append(light)
 func _build_weather() -> void:
     rain = GPUParticles3D.new()
     rain.name = "RainParticles"
@@ -200,6 +202,13 @@ func _spawn_pedestrians() -> void:
         collision.shape = body_shape
         collision.position.y = 0.9
         person.add_child(collision)
+        var profile := Node3D.new()
+        profile.set_script(NPC_SCRIPT)
+        profile.set("npc_name",["Илья","Мария","Виктор","Елена","Артём","Ольга","Денис","София"][i])
+        profile.set("role","Прохожий")
+        profile.set("show_body",false)
+        profile.add_to_group("dialogue_npcs")
+        person.add_child(profile)
         person.set_meta("route",routes[i])
         person.set_meta("route_index",0)
         person.set_meta("flee_timer",0.0)
