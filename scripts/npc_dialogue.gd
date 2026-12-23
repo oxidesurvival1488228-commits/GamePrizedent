@@ -57,6 +57,7 @@ func _ready() -> void:
             model.name = "Imported_"+role
             model.scale = Vector3.ONE * 0.95
             add_child(model)
+            MODEL_LOADER.play_first_animation(model)
         else:
             var mesh_instance := MeshInstance3D.new()
             var capsule := CapsuleMesh.new()
