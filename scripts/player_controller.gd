@@ -27,37 +27,8 @@ func _ready() -> void:
     shot_player = AudioStreamPlayer.new()
     add_child(step_player)
     add_child(shot_player)
-    step_player.stream = _make_sfx("step")
-    shot_player.stream = _make_sfx("shot")
     if not OS.has_feature("android"):
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-func _make_sfx(kind: String) -> AudioStreamWAV:
-    var rate := 22050
-    var duration := 0.16 if kind == "step" else 0.34
-    var count := int(rate*duration)
-    var data := PackedByteArray()
-    data.resize(count*2)
-    for i in range(count):
-        var t := float(i)/float(rate)
-        var noise_seed := sin(float(i)*12.9898+78.233)*43758.5453
-        var noise := (noise_seed-floor(noise_seed))*2.0-1.0
-        var sample := 0.0
-        if kind == "step":
-            var envelope := exp(-t*28.0)
-            sample = (sin(TAU*85.0*t)*0.55+noise*0.45)*envelope*0.25
-        else:
-            var crack := noise*exp(-t*55.0)*0.75
-            var body := sin(TAU*58.0*t)*exp(-t*18.0)*0.55
-            var tail := sin(TAU*34.0*t)*exp(-t*7.0)*0.15
-            sample = (crack+body+tail)*0.35
-        data.encode_s16(i*2,int(clamp(sample,-1.0,1.0)*32767.0))
-    var stream := AudioStreamWAV.new()
-    stream.format = AudioStreamWAV.FORMAT_16_BITS
-    stream.mix_rate = rate
-    stream.stereo = false
-    stream.data = data
-    return stream
 
 func _ensure_input_actions() -> void:
     var keys := {"move_forward":KEY_W,"move_back":KEY_S,"move_left":KEY_A,"move_right":KEY_D,"run":KEY_SHIFT}
