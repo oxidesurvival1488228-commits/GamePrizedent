@@ -19,6 +19,7 @@ var save_clock := 0.0
 var terminal_open := false
 var terminal_instance
 var government_desk: Node3D
+var terminal_camera: Camera3D
 func _ready() -> void:
     _make_world()
     player = PLAYER_SCENE.instantiate()
@@ -121,6 +122,12 @@ func _make_government_desk() -> void:
     shape_node.position.y = 1.2
     area.add_child(shape_node)
     government_desk.add_child(area)
+    terminal_camera = Camera3D.new()
+    terminal_camera.name = "PresidentialMonitorCamera"
+    add_child(terminal_camera)
+    terminal_camera.global_position = Vector3(0,2.35,13.5)
+    terminal_camera.look_at(Vector3(0,1.18,16.9),Vector3.UP)
+    terminal_camera.current = false
 
 func _make_street_props() -> void:
     for i in range(8):
@@ -269,6 +276,7 @@ func _on_desk_pressed() -> void:
     terminal_open = true
     player.set_control_enabled(false)
     player.camera.current = false
+    terminal_camera.current = true
     terminal_instance = CanvasLayer.new()
     terminal_instance.set_script(TERMINAL_SCRIPT)
     terminal_instance.rating = hud.current_rating
@@ -284,6 +292,7 @@ func _on_terminal_decree_signed(decree: Dictionary) -> void:
 
 func _on_terminal_closed() -> void:
     terminal_open = false
+    terminal_camera.current = false
     player.camera.current = true
     player.set_control_enabled(true)
     _save_game()
