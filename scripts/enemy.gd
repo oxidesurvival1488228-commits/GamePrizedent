@@ -1,0 +1,124 @@
+extends CharacterBody3D
+
+enum State { PATROL, CHASE, ATTACK, DEAD }
+
+@export var max_health := 60.0
+@export var move_speed := 2.4
+@export var chase_speed := 4.0
+@export var detection_range := 18.0
+@export var attack_range := 2.0
+@export var attack_damage := 8.0
+@export var attack_interval := 1.2
+
+var health := 60.0
+var state := State.PATROL
+var target: Node3D
+var patrol_origin := Vector3.ZERO
+var patrol_goal := Vector3.ZERO
+var patrol_clock := 0.0
+var attack_clock := 0.0
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+func _ready() -> void:
+    add_to_group("enemies")
+    health = max_health
+    patrol_origin = global_position
+    _choose_patrol_goal()
+    _build_body()
+
+func _build_body() -> void:
+    var mesh_instance := MeshInstance3D.new()
+    var capsule := CapsuleMesh.new()
+    capsule.radius = 0.42
+    capsule.height = 1.8
+    mesh_instance.mesh = capsule
+    mesh_instance.position.y = 0.9
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.28, 0.12, 0.1)
+    mesh_instance.material_override = material
+    add_child(mesh_instance)
+    var collision := CollisionShape3D.new()
+    var shape := CapsuleShape3D.new()
+    shape.radius = 0.42
+    shape.height = 1.8
+    collision.shape = shape
+    collision.position.y = 0.9
+    add_child(collision)
+
+func _physics_process(delta: float) -> void:
+    if state == State.DEAD:
+        return
+    if not is_on_floor():
+        velocity.y -= gravity * delta
+    if not is_instance_valid(target):
+        var players := get_tree().get_nodes_in_group("player")
+        if not players.is_empty():
+            target = players[0]
+    var distance := INF
+    if is_instance_valid(target):
+        distance = global_position.distance_to(target.global_position)
+    if distance <= attack_range:
+        state = State.ATTACK
+    elif distance <= detection_range:
+        state = State.CHASE
+    else:
+        state = State.PATROL
+    match state:
+        State.PATROL:
+            _patrol(delta)
+        State.CHASE:
+            _move_towards(target.global_position, chase_speed)
+        State.ATTACK:
+            _attack(delta)
+    move_and_slide()
+
+func _patrol(delta: float) -> void:
+    patrol_clock += delta
+    if global_position.distance_to(patrol_goal) < 1.0 or patrol_clock > 5.0:
+        patrol_clock = 0.0
+        _choose_patrol_goal()
+    _move_towards(patrol_goal, move_speed)
+
+func _choose_patrol_goal() -> void:
+    var angle := randf() * TAU
+    patrol_goal = patrol_origin + Vector3(cos(angle), 0, sin(angle)) * randf_range(3.0, 7.0)
+
+func _move_towards(point: Vector3, speed: float) -> void:
+    var offset := point - global_position
+    offset.y = 0.0
+    if offset.length() > 0.1:
+        var direction := offset.normalized()
+        velocity.x = direction.x * speed
+        velocity.z = direction.z * speed
+        look_at(global_position + direction, Vector3.UP)
+    else:
+        velocity.x = move_toward(velocity.x, 0.0, speed)
+        velocity.z = move_toward(velocity.z, 0.0, speed)
+
+func _attack(delta: float) -> void:
+    velocity.x = move_toward(velocity.x, 0.0, chase_speed)
+    velocity.z = move_toward(velocity.z, 0.0, chase_speed)
+    attack_clock -= delta
+    if attack_clock <= 0.0 and is_instance_valid(target):
+        attack_clock = attack_interval
+        if target.has_method("take_damage"):
+            target.take_damage(attack_damage)
+
+func take_damage(amount: float) -> void:
+    if state == State.DEAD:
+        return
+    health -= amount
+    if health <= 0.0:
+        state = State.DEAD
+        remove_from_group("enemies")
+        velocity = Vector3.ZERO
+        var mesh_instance := get_child(0) as MeshInstance3D
+        if mesh_instance:
+            mesh_instance.rotation_degrees.z = 90.0
+            mesh_instance.position.y = 0.35
+            var material := StandardMaterial3D.new()
+            material.albedo_color = Color(0.08, 0.07, 0.07)
+            mesh_instance.material_override = material
+        var collision := get_child(1) as CollisionShape3D
+        if collision:
+            collision.set_deferred("disabled", true)
