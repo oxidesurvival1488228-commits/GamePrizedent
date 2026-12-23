@@ -44,6 +44,7 @@ func _build() -> void:
     bar.add_child(status)
     var exit := Button.new()
     exit.text = "ВЫЙТИ"
+    exit.pressed.connect(_play_ui_click)
     exit.pressed.connect(func(): terminal_closed.emit(); visible = false)
     bar.add_child(exit)
     var icon_grid := GridContainer.new()
@@ -55,6 +56,7 @@ func _build() -> void:
         icon.text = "▣\n"+entry
         icon.custom_minimum_size = Vector2(220,120)
         icon.add_theme_font_size_override("font_size",22)
+        icon.pressed.connect(_play_ui_click)
         icon.pressed.connect(_navigate.bind(entry))
         icon_grid.add_child(icon)
     var hint := Label.new()
@@ -79,10 +81,12 @@ func _build() -> void:
     window_bar.add_child(window_title)
     var minimize := Button.new()
     minimize.text = "СВЕРНУТЬ"
+    minimize.pressed.connect(_play_ui_click)
     minimize.pressed.connect(func(): window.visible = false)
     window_bar.add_child(minimize)
     var close := Button.new()
     close.text = "ЗАКРЫТЬ"
+    close.pressed.connect(_play_ui_click)
     close.pressed.connect(func(): window.visible = false)
     window_bar.add_child(close)
     var split := HSplitContainer.new()
@@ -131,6 +135,7 @@ func _refresh() -> void:
         var b := Button.new()
         b.text = "%s  [%s]  рейтинг %+d" % [decree.name,decree.category,decree.rating]
         b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+        b.pressed.connect(_play_ui_click)
         b.pressed.connect(_select.bind(decree))
         list_box.add_child(b)
     if selected.is_empty():
@@ -192,3 +197,8 @@ func _cancel_emergency() -> void:
 func _sign_selected() -> void:
     if not selected.is_empty():
         _select(selected)
+
+func _play_ui_click() -> void:
+    var audio := get_tree().get_first_node_in_group("game_audio")
+    if audio != null and audio.has_method("play_sfx"):
+        audio.call("play_sfx","ui")
