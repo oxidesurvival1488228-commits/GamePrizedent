@@ -61,6 +61,7 @@ func _build_body() -> void:
         model.name = "ImportedBanditModel"
         model.scale = Vector3.ONE * 1.0
         add_child(model)
+        MODEL_LOADER.play_first_animation(model)
     else:
         var mesh_instance := MeshInstance3D.new()
         var capsule := CapsuleMesh.new()
