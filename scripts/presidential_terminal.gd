@@ -42,7 +42,7 @@ func _build() -> void:
     header.add_child(heading)
     var close := Button.new()
     close.text = "ВЕРНУТЬСЯ В ИГРУ"
-    close.pressed.connect(func(): terminal_closed.emit(); queue_free())
+    close.pressed.connect(func(): terminal_closed.emit(); visible = false)
     header.add_child(close)
     status = Label.new()
     layout.add_child(status)
