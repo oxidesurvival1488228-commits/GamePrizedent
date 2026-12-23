@@ -18,6 +18,7 @@ var patrol_goal := Vector3.ZERO
 var patrol_clock := 0.0
 var attack_clock := 0.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var npc_profile: Node3D
 
 func _ready() -> void:
     add_to_group("enemies")
@@ -103,11 +104,15 @@ func _attack(delta: float) -> void:
         attack_clock = attack_interval
         if target.has_method("take_damage"):
             target.take_damage(attack_damage)
+        if is_instance_valid(npc_profile) and npc_profile.has_method("combat_line"):
+            npc_profile.combat_line()
 
 func take_damage(amount: float) -> void:
     if state == State.DEAD:
         return
     health -= amount
+    if is_instance_valid(npc_profile) and npc_profile.has_method("react_to_attack"):
+        npc_profile.react_to_attack()
     if health <= 0.0:
         state = State.DEAD
         remove_from_group("enemies")
