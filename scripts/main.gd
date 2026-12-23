@@ -41,6 +41,8 @@ var phone
 var nearest_mission_enemy: Node3D
 var audio_system: Node
 var interior_system: Node3D
+var active_building_door: Node3D
+var building_door_original_x := 0.0
 func _ready() -> void:
     _make_world()
     audio_system = Node.new()
@@ -88,6 +90,7 @@ func _ready() -> void:
     interior_system.set_script(INTERIOR_SCRIPT)
     add_child(interior_system)
     interior_system.setup(motorcade.limo)
+    interior_system.building_exited.connect(_close_building_door)
     _spawn_personal_car()
     _spawn_cinematic_camera()
     _load_game()
@@ -131,7 +134,9 @@ func _make_world() -> void:
     add_child(world_env)
 func _make_building(pos: Vector3,size: Vector3,title: String) -> void:
     add_child(_box(title,pos+Vector3(0,size.y/2,0),size,Color(0.38,0.42,0.46)))
-    add_child(_box("Вход",pos+Vector3(0,1.1,size.z/2+0.08),Vector3(1.7,2.2,0.18),Color(0.12,0.16,0.2)))
+    var entrance := _box("Вход",pos+Vector3(0,1.1,size.z/2+0.08),Vector3(1.7,2.2,0.18),Color(0.12,0.16,0.2))
+    entrance.add_to_group("building_doors")
+    add_child(entrance)
     var sign := Label3D.new()
     sign.text = title
     sign.font_size = 30
@@ -514,6 +519,7 @@ func _on_interact(building_title: String) -> void:
     if is_instance_valid(interior_system) and interior_system.enter_building(building_title,player):
         if is_instance_valid(audio_system):
             audio_system.play_sfx("door")
+        _animate_building_door()
         hud.set_objective("Вы вошли: "+building_title+". Осмотрите помещение и нажмите «ВЫЙТИ ИЗ ЗДАНИЯ».")
         return
     if active_operation == "arrest" and is_instance_valid(nearest_mission_enemy) and player.global_position.distance_to(nearest_mission_enemy.global_position) <= 4.5:
@@ -635,3 +641,21 @@ func _return_from_operation() -> void:
 func _on_decree_selected(decree_name: String,effect: int) -> void:
     hud.apply_decree(decree_name,effect)
     _save_game()
+
+func _animate_building_door() -> void:
+    active_building_door = null
+    var best := 100000.0
+    for door in get_tree().get_nodes_in_group("building_doors"):
+        var distance := player.global_position.distance_to(door.global_position)
+        if distance < best:
+            best = distance
+            active_building_door = door
+    if is_instance_valid(active_building_door):
+        building_door_original_x = active_building_door.position.x
+        var tween := create_tween()
+        tween.tween_property(active_building_door,"position:x",building_door_original_x+1.5,0.28)
+func _close_building_door() -> void:
+    if is_instance_valid(active_building_door):
+        var tween := create_tween()
+        tween.tween_property(active_building_door,"position:x",building_door_original_x,0.25)
+        active_building_door = null
