@@ -113,3 +113,10 @@
 - `scripts/city_atmosphere.gd` условно загружает diffuse JPG Poly Haven для асфальта/тротуара; файлы нужно положить в `assets/textures/` с именами из манифеста.
 - Модели Quaternius/Kenney, gunshot, siren, rain loop и city ambience перечислены в `ASSET_MANIFEST.md`. Они не включены в репозиторий и остаются TODO до импорта.
 - Godot 4.x runtime и Android-производительность не проверялись.
+
+## Импорт CC0-моделей (доработка этапа графики)
+- Добавлен `scripts/asset_model_loader.gd`: он ищет импортированные `.glb`, `.gltf` и `.tscn` в `assets/models/{vehicles,characters,buildings}`.
+- Кортеж, личный автомобиль, бандиты, NPC, телохранители и фасады зданий используют найденную модель; если ресурс не положен, остаётся процедурная модель.
+- Поддерживаются имена с подсказками роли: `limo`, `police`, `hospital`, `bandit`, `bodyguard`, `character`, `office`.
+- Экспортируйте FBX/OBJ/Blend в GLB через Blender; у модели должен быть корневой Node3D, нормальный масштаб и направление вперёд по -Z.
+- Прямые проверенные ссылки на ZIP Kenney Audio и инструкции — в `ASSET_MANIFEST.md`. Сами бинарные ассеты пока не загружены в репозиторий.
