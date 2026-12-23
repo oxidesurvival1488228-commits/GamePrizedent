@@ -196,7 +196,9 @@ func take_damage(amount: float) -> void:
         remove_from_group("enemies")
         remove_from_group("mission_enemies")
         velocity = Vector3.ZERO
-        var visual := get_child(0) as Node3D if get_child_count() > 0 else null
+        var visual: Node3D = null
+        if get_child_count() > 0:
+            visual = get_child(0) as Node3D
         if visual:
             var fall := create_tween()
             fall.tween_property(visual,"rotation:z",deg_to_rad(90.0),0.25)
