@@ -144,6 +144,7 @@ func _make_building(pos: Vector3,size: Vector3,title: String) -> void:
         var scale_factor := minf(size.x/12.0,size.z/12.0)
         imported.scale = Vector3.ONE * maxf(0.6,scale_factor)
         add_child(imported)
+        MODEL_LOADER.play_first_animation(imported)
     else:
         add_child(_box(title,pos+Vector3(0,size.y/2,0),size,Color(0.38,0.42,0.46)))
     var entrance := _box("Вход",pos+Vector3(0,1.1,size.z/2+0.08),Vector3(1.7,2.2,0.18),Color(0.12,0.16,0.2))
@@ -663,8 +664,9 @@ func _on_decree_selected(decree_name: String,effect: int) -> void:
 func _animate_building_door() -> void:
     active_building_door = null
     var best := 100000.0
+    var origin: Vector3 = interior_system.get("saved_position") if is_instance_valid(interior_system) else player.global_position
     for door in get_tree().get_nodes_in_group("building_doors"):
-        var distance := player.global_position.distance_to(door.global_position)
+        var distance := origin.distance_to(door.global_position)
         if distance < best:
             best = distance
             active_building_door = door
