@@ -220,8 +220,8 @@ func _spawn_personal_car() -> void:
 
 func _drive_personal_car(delta: float) -> void:
     var input_vector := Input.get_vector("move_left","move_right","move_forward","move_back")
-    if hud.joystick_vector.length() > 0.12:
-        input_vector = hud.joystick_vector
+    if player.joystick_vector.length() > 0.12:
+        input_vector = player.joystick_vector
     if input_vector.length() <= 0.08:
         return
     personal_car.rotate_y(-input_vector.x * delta * 1.8)
