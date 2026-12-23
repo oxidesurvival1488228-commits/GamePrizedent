@@ -15,6 +15,9 @@ var cutscene_running := false
 var pps_checkpoint: Node3D
 var camera_offset := Vector3(12,8,12)
 var is_in_limo := false
+var personal_car: Node3D
+var is_in_personal_car := false
+var emergency_checkpoints: Array[Node3D] = []
 var save_path := "user://iron_mandate.cfg"
 var save_clock := 0.0
 var terminal_open := false
@@ -34,6 +37,9 @@ func _ready() -> void:
     hud.decree_selected.connect(_on_decree_selected)
     hud.destination_selected.connect(_on_destination_selected)
     hud.vehicle_interact_pressed.connect(_on_vehicle_interact)
+    hud.personal_vehicle_interact_pressed.connect(_on_personal_vehicle_interact)
+    hud.identity_present_pressed.connect(_on_present_identity)
+    hud.identity_card_pressed.connect(hud.show_identity_card)
     hud.desk_pressed.connect(_on_desk_pressed)
     player.set_hud(hud)
     _make_building(Vector3(0,0,-13),Vector3(12,8,8),"Министерство внутренних дел")
@@ -46,6 +52,7 @@ func _ready() -> void:
     _spawn_enemies()
     _spawn_dialogue_npcs()
     _spawn_motorcade()
+    _spawn_personal_car()
     _spawn_cinematic_camera()
     _load_game()
     if not FileAccess.file_exists(save_path):
@@ -58,6 +65,10 @@ func _process(delta: float) -> void:
             _save_game()
         var near_limo := is_in_limo or player.global_position.distance_to(motorcade.limo.global_position) <= 4.5
         hud.show_vehicle_interact(near_limo,is_in_limo)
+        var near_personal := is_in_personal_car or player.global_position.distance_to(personal_car.global_position) <= 4.0
+        hud.show_personal_vehicle_interact(near_personal,is_in_personal_car)
+        if is_in_personal_car:
+            _drive_personal_car(delta)
         var near_desk := player.global_position.distance_to(government_desk.global_position) <= 3.2 and not is_in_limo
         hud.show_desk_interact(near_desk)
         _update_nearest_npc()
@@ -191,6 +202,51 @@ func _spawn_motorcade() -> void:
     motorcade.set_script(MOTORCADE_SCRIPT)
     add_child(motorcade)
     motorcade.park_at_government()
+func _spawn_personal_car() -> void:
+    personal_car = Node3D.new()
+    personal_car.name = "PresidentialPersonalCar"
+    personal_car.position = Vector3(7,0.1,26)
+    add_child(personal_car)
+    personal_car.add_child(_visual_box(Vector3(2.0,0.65,4.0),Vector3(0,0.72,0),Color(0.12,0.28,0.42)))
+    personal_car.add_child(_visual_box(Vector3(1.7,0.35,1.8),Vector3(0,1.18,-0.15),Color(0.08,0.14,0.19)))
+    for x in [-0.95,0.95]:
+        for z in [-1.25,1.25]:
+            personal_car.add_child(_visual_box(Vector3(0.22,0.48,0.65),Vector3(x,0.48,z),Color(0.025,0.025,0.03)))
+    var label := Label3D.new()
+    label.text = "ЛИЧНЫЙ АВТОМОБИЛЬ"
+    label.position = Vector3(0,2.0,0)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    personal_car.add_child(label)
+
+func _drive_personal_car(delta: float) -> void:
+    var input_vector := Input.get_vector("move_left","move_right","move_forward","move_back")
+    if hud.joystick_vector.length() > 0.12:
+        input_vector = hud.joystick_vector
+    if input_vector.length() <= 0.08:
+        return
+    personal_car.rotate_y(-input_vector.x * delta * 1.8)
+    var forward := -personal_car.global_transform.basis.z
+    var speed := 13.0 if Input.is_action_pressed("run") or hud.is_running else 8.0
+    personal_car.global_position += forward * input_vector.y * speed * delta
+    personal_car.global_position.y = 0.1
+    player.global_position = personal_car.global_position
+
+func _on_personal_vehicle_interact() -> void:
+    if is_in_personal_car:
+        is_in_personal_car = false
+        player.visible = true
+        player.global_position = personal_car.global_position + personal_car.global_transform.basis.x * 2.0 + Vector3.UP * 0.1
+        player.camera.current = true
+        player.set_control_enabled(true)
+        hud.show_personal_vehicle_interact(false,false)
+        hud.set_objective("Вы вышли из личного автомобиля.")
+    elif player.global_position.distance_to(personal_car.global_position) <= 4.0 and not is_in_limo:
+        is_in_personal_car = true
+        player.visible = false
+        player.set_control_enabled(false)
+        hud.show_personal_vehicle_interact(true,true)
+        hud.set_objective("Вы за рулём личного автомобиля. WASD или джойстик — движение, «БЕГ» — ускорение.")
+
 func _spawn_cinematic_camera() -> void:
     cinematic_camera = Camera3D.new()
     cinematic_camera.name = "MotorcadeCinematicCamera"
@@ -335,6 +391,11 @@ func _on_desk_pressed() -> void:
     hud.show_desk_interact(false)
 
 func _on_terminal_decree_signed(decree: Dictionary) -> void:
+    var decree_id := str(decree.get("id",""))
+    if decree_id == "emergency":
+        _activate_emergency_checkpoints()
+    elif decree_id == "cancel_emergency":
+        _remove_emergency_checkpoints()
     hud.current_rating = int(terminal_instance.rating)
     hud.update_health(player.health,player.max_health)
     hud.set_objective("Подписан документ: "+str(decree.get("name","Указ")))
@@ -349,6 +410,47 @@ func _on_terminal_closed() -> void:
     player.camera.current = true
     player.set_control_enabled(true)
     _save_game()
+
+func _on_present_identity() -> void:
+    if is_instance_valid(nearest_npc):
+        hud.set_objective(str(nearest_npc.call("present_identity")))
+    else:
+        hud.set_objective("Удостоверение Президента Республики Велория действительно.")
+
+func _activate_emergency_checkpoints() -> void:
+    _remove_emergency_checkpoints()
+    var locations := [Vector3(0,0,2),Vector3(-15,0,-8),Vector3(16,0,-18),Vector3(0,0,-31)]
+    for index in range(locations.size()):
+        var checkpoint := Node3D.new()
+        checkpoint.name = "EmergencyCheckpoint_%02d" % index
+        checkpoint.position = locations[index]
+        add_child(checkpoint)
+        emergency_checkpoints.append(checkpoint)
+        for side in [-1.0,1.0]:
+            var patrol_car := Node3D.new()
+            patrol_car.position = Vector3(side*3.0,0,0)
+            checkpoint.add_child(patrol_car)
+            patrol_car.add_child(_visual_box(Vector3(1.8,0.9,3.8),Vector3(0,0.65,0),Color(0.04,0.12,0.24)))
+            patrol_car.add_child(_visual_box(Vector3(1.4,0.18,0.35),Vector3(0,1.13,0),Color(0.12,0.35,0.8)))
+        for officer_index in range(2):
+            var officer := Node3D.new()
+            officer.position = Vector3(-0.9+float(officer_index)*1.8,0,-2.4)
+            checkpoint.add_child(officer)
+            officer.add_child(_visual_box(Vector3(0.55,1.65,0.35),Vector3(0,0.85,0),Color(0.07,0.16,0.32)))
+            officer.add_child(_visual_box(Vector3(0.38,0.38,0.38),Vector3(0,1.85,0),Color(0.72,0.58,0.43)))
+        var sign := Label3D.new()
+        sign.text = "БЛОКПОСТ МВД • РЕЖИМ ЧП"
+        sign.position = Vector3(0,2.8,0)
+        sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        checkpoint.add_child(sign)
+    hud.set_objective("Чрезвычайное положение введено: развёрнуты четыре блокпоста МВД на ключевых дорогах Новограда.")
+
+func _remove_emergency_checkpoints() -> void:
+    for checkpoint in emergency_checkpoints:
+        if is_instance_valid(checkpoint):
+            checkpoint.queue_free()
+    emergency_checkpoints.clear()
+    hud.set_objective("Чрезвычайное положение отменено. Блокпосты МВД свёрнуты.")
 
 func _on_interact(building_title: String) -> void:
     if is_instance_valid(nearest_npc):
