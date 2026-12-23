@@ -30,6 +30,7 @@ var npc_interaction_active := false
 var active_operation := ""
 var operation_target: Node3D
 var operation_started := false
+var operation_time_left := 180.0
 var mission_hostages: Array[Node3D] = []
 var nearest_mission_enemy: Node3D
 func _ready() -> void:
@@ -495,6 +496,7 @@ func _start_operation(operation_id: String) -> void:
         return
     active_operation = operation_id
     operation_started = true
+    operation_time_left = 180.0
     mission_hostages.clear()
     var destination := Vector3(22,0,-31) if operation_id == "clearance" else Vector3(-22,0,-29) if operation_id == "hostages" else Vector3(8,0,-34)
     is_in_limo = true
@@ -541,7 +543,11 @@ func _operation_name() -> String:
     return "Спецоперация"
 
 func _update_operation_state() -> void:
-    if not operation_started or not cutscene_running:
+    if not operation_started or cutscene_running:
+        return
+    operation_time_left -= get_process_delta_time()
+    if operation_time_left <= 0.0:
+        _finish_operation(false)
         return
     if active_operation == "arrest":
         nearest_mission_enemy = null
