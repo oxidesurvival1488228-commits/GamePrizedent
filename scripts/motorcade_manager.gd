@@ -91,7 +91,7 @@ func play_route(world_points: Array[Vector3]) -> void:
 
 func _build_vehicle(car: Node3D, role: String, index: int) -> void:
     var is_limo := role == "Президентский лимузин"
-    var tokens: Array[String] = ["limousine","limo"] if is_limo else ["police","suv","car"]
+    var tokens: Array[String] = ["limo"] if is_limo else ["ambulance"] if role.contains("Медицинское") else ["press_van"] if role.contains("Пресса") else ["suv"] if role.contains("Охрана") or role.contains("разведка") or role.contains("резерв") else ["police_sedan"]
     var imported := MODEL_LOADER.instantiate_model("vehicles",tokens)
     if imported != null:
         imported.name = "ImportedVehicleModel"
