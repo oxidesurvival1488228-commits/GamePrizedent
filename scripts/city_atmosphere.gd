@@ -100,10 +100,29 @@ func _build_districts() -> void:
     for data in district_data:
         var sign := Label3D.new()
         sign.text = str(data.name)
-        sign.position = data.center + Vector3(0,4,0)
+        sign.position = data.center + Vector3(0,float(data.height)+1.5,0)
         sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
         sign.font_size = 34
         add_child(sign)
+        for side in [-1.0,1.0]:
+            var block := StaticBody3D.new()
+            var block_height: float = float(data.height)
+            var block_pos: Vector3 = data.center + Vector3(side*7.0,block_height/2.0,8.0 if data.name != "Промышленная окраина" else -8.0)
+            block.position = block_pos
+            var block_mesh := MeshInstance3D.new()
+            var block_shape_mesh := BoxMesh.new()
+            block_shape_mesh.size = Vector3(4.0,block_height,4.0)
+            block_mesh.mesh = block_shape_mesh
+            var block_material := StandardMaterial3D.new()
+            block_material.albedo_color = data.color
+            block_mesh.material_override = block_material
+            block.add_child(block_mesh)
+            var block_collision := CollisionShape3D.new()
+            var block_shape := BoxShape3D.new()
+            block_shape.size = block_shape_mesh.size
+            block_collision.shape = block_shape
+            block.add_child(block_collision)
+            add_child(block)
     var extra := [
         [Vector3(-34,0,-29),Vector3(7,6,7),Color(0.35,0.39,0.43)],
         [Vector3(-17,0,-32),Vector3(8,8,7),Color(0.3,0.35,0.4)],
