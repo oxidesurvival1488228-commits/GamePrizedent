@@ -25,7 +25,6 @@ func _build_ui() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_PASS
     add_child(root)
-
     var top := HBoxContainer.new()
     top.position = Vector2(18, 14)
     top.size = Vector2(500, 48)
@@ -34,18 +33,15 @@ func _build_ui() -> void:
     status_label.text = "ЗДОРОВЬЕ: 100    РЕЙТИНГ: 55"
     status_label.add_theme_font_size_override("font_size", 22)
     top.add_child(status_label)
-
     objective_label = Label.new()
     objective_label.position = Vector2(18, 66)
     objective_label.add_theme_font_size_override("font_size", 18)
     root.add_child(objective_label)
-
     var joystick_hint := Label.new()
     joystick_hint.text = "◉ ДВИЖЕНИЕ"
     joystick_hint.position = Vector2(34, 610)
     joystick_hint.add_theme_font_size_override("font_size", 18)
     root.add_child(joystick_hint)
-
     var fire := _button(root, "ОГОНЬ", Vector2(1090, 570), Vector2(150, 70))
     fire.button_down.connect(func(): Input.action_press("fire"))
     fire.button_up.connect(func(): Input.action_release("fire"))
@@ -57,7 +53,6 @@ func _build_ui() -> void:
     interact_button.pressed.connect(func(): interact_pressed.emit(nearby_building))
     var decree := _button(root, "УКАЗЫ", Vector2(1090, 480), Vector2(150, 58))
     decree.pressed.connect(func(): open_inspection("Президентская канцелярия"))
-
     panel = PanelContainer.new()
     panel.set_anchors_preset(Control.PRESET_CENTER)
     panel.position = Vector2(-240, -170)
@@ -99,6 +94,9 @@ func _set_joystick(value: Vector2) -> void:
 
 func set_objective(value: String) -> void:
     objective_label.text = "Цель: " + value
+
+func update_health(value: float, maximum: float) -> void:
+    status_label.text = "ЗДОРОВЬЕ: " + str(roundi(value)) + "/" + str(roundi(maximum)) + "    РЕЙТИНГ: " + str(current_rating)
 
 func show_interact(title: String) -> void:
     nearby_building = title
@@ -142,5 +140,5 @@ func _add_decree(parent: VBoxContainer, title: String, effect: int) -> void:
 
 func apply_decree(title: String, effect: int) -> void:
     current_rating = clampi(current_rating + effect, 0, 100)
-    status_label.text = "ЗДОРОВЬЕ: 100    РЕЙТИНГ: " + str(current_rating)
+    update_health(100.0, 100.0)
     set_objective("Подписан указ: " + title)
