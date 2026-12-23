@@ -90,7 +90,7 @@ func _ready() -> void:
     interior_system.set_script(INTERIOR_SCRIPT)
     add_child(interior_system)
     interior_system.setup(motorcade.limo)
-    interior_system.building_exited.connect(_close_building_door)
+    interior_system.connect("building_exited",Callable(self,"_close_building_door"))
     _spawn_personal_car()
     _spawn_cinematic_camera()
     _load_game()
@@ -122,6 +122,8 @@ func _make_world() -> void:
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48,-30,0)
     sun.light_energy = 1.25
+    sun.shadow_enabled = true
+    sun.directional_shadow_max_distance = 65.0
     add_child(sun)
     var world_env := WorldEnvironment.new()
     var env := Environment.new()
@@ -171,6 +173,9 @@ func _make_government_desk() -> void:
     government_desk.add_child(_visual_box(Vector3(0.18,1.0,0.18),Vector3(-1.35,0.5,0),Color(0.16,0.09,0.045)))
     government_desk.add_child(_visual_box(Vector3(0.18,1.0,0.18),Vector3(1.35,0.5,0),Color(0.16,0.09,0.045)))
     government_desk.add_child(_visual_box(Vector3(1.0,0.06,0.65),Vector3(0,1.18,-0.1),Color(0.02,0.035,0.05)))
+    government_desk.add_child(_visual_box(Vector3(0.12,0.45,0.12),Vector3(0,0.92,-0.1),Color(0.12,0.13,0.15)))
+    government_desk.add_child(_visual_box(Vector3(1.35,0.12,0.18),Vector3(0,0.68,2.1),Color(0.12,0.1,0.08)))
+    government_desk.add_child(_visual_box(Vector3(1.2,0.9,0.16),Vector3(0,1.1,2.8),Color(0.14,0.11,0.09)))
     var area := Area3D.new()
     area.name = "DeskInteractionZone"
     var shape_node := CollisionShape3D.new()
