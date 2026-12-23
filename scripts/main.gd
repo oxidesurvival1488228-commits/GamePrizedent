@@ -561,6 +561,11 @@ func _finish_operation(success: bool) -> void:
     if not operation_started:
         return
     operation_started = false
+    if not success:
+        for foe in get_tree().get_nodes_in_group("mission_enemies"):
+            if is_instance_valid(foe):
+                foe.queue_free()
+    nearest_mission_enemy = null
     var reward := 18 if success else -12
     hud.current_rating = clampi(hud.current_rating+reward,0,100)
     hud.update_health(player.health,player.max_health)
