@@ -89,7 +89,7 @@ func _ready() -> void:
     interior_system.name = "InteriorSystem"
     interior_system.set_script(INTERIOR_SCRIPT)
     add_child(interior_system)
-    interior_system.setup(motorcade.limo)
+    interior_system.call("setup",motorcade.limo)
     interior_system.connect("building_exited",Callable(self,"_close_building_door"))
     _spawn_personal_car()
     _spawn_cinematic_camera()
@@ -398,12 +398,12 @@ func _on_vehicle_interact() -> void:
         return
     if is_in_limo:
         is_in_limo = false
-        interior_system.exit_limo(player)
+        interior_system.call("exit_limo",player)
         hud.show_vehicle_interact(false,false)
         hud.set_objective("Вы вышли из лимузина.")
     elif player.global_position.distance_to(motorcade.limo.global_position) <= 4.5:
         is_in_limo = true
-        interior_system.enter_limo(player)
+        interior_system.call("enter_limo",player)
         hud.show_vehicle_interact(true,true)
         hud.set_objective("Вы в салоне лимузина. Миникарта доступна для выбора маршрута.")
 
@@ -521,9 +521,9 @@ func _remove_emergency_checkpoints() -> void:
     hud.set_objective("Чрезвычайное положение отменено. Блокпосты МВД свёрнуты.")
 
 func _on_interact(building_title: String) -> void:
-    if is_instance_valid(interior_system) and interior_system.enter_building(building_title,player):
+    if is_instance_valid(interior_system) and bool(interior_system.call("enter_building",building_title,player)):
         if is_instance_valid(audio_system):
-            audio_system.play_sfx("door")
+            audio_system.call("play_sfx","door")
         _animate_building_door()
         hud.set_objective("Вы вошли: "+building_title+". Осмотрите помещение и нажмите «ВЫЙТИ ИЗ ЗДАНИЯ».")
         return
