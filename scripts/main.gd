@@ -6,6 +6,7 @@ const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const MOTORCADE_SCRIPT := preload("res://scripts/motorcade_manager.gd")
 const TERMINAL_SCRIPT := preload("res://scripts/presidential_terminal.gd")
 const NPC_SCRIPT := preload("res://scripts/npc_dialogue.gd")
+const BODYGUARD_SCRIPT := preload("res://scripts/bodyguard.gd")
 var player
 var hud
 var motorcade
@@ -26,6 +27,11 @@ var government_desk: Node3D
 var terminal_camera: Camera3D
 var nearest_npc
 var npc_interaction_active := false
+var active_operation := ""
+var operation_target: Node3D
+var operation_started := false
+var mission_hostages: Array[Node3D] = []
+var nearest_mission_enemy: Node3D
 func _ready() -> void:
     _make_world()
     player = PLAYER_SCENE.instantiate()
@@ -40,6 +46,9 @@ func _ready() -> void:
     hud.personal_vehicle_interact_pressed.connect(_on_personal_vehicle_interact)
     hud.identity_present_pressed.connect(_on_present_identity)
     hud.identity_card_pressed.connect(hud.show_identity_card)
+    hud.operation_selected.connect(_start_operation)
+    hud.restart_pressed.connect(_restart_from_save)
+    hud.operation_report_closed.connect(_return_from_operation)
     hud.desk_pressed.connect(_on_desk_pressed)
     player.set_hud(hud)
     _make_building(Vector3(0,0,-13),Vector3(12,8,8),"Министерство внутренних дел")
@@ -51,6 +60,7 @@ func _ready() -> void:
     _make_government_desk()
     _spawn_enemies()
     _spawn_dialogue_npcs()
+    _spawn_bodyguards()
     _spawn_motorcade()
     _spawn_personal_car()
     _spawn_cinematic_camera()
@@ -72,6 +82,7 @@ func _process(delta: float) -> void:
         var near_desk := player.global_position.distance_to(government_desk.global_position) <= 3.2 and not is_in_limo
         hud.show_desk_interact(near_desk)
         _update_nearest_npc()
+        _update_operation_state()
     if cutscene_running and is_instance_valid(motorcade.limo):
         cinematic_camera.global_position = motorcade.limo.global_position+camera_offset
         cinematic_camera.look_at(motorcade.limo.global_position+Vector3(0,1,0),Vector3.UP)
@@ -146,15 +157,21 @@ func _make_government_desk() -> void:
     terminal_camera.current = false
 
 func _make_street_props() -> void:
+    for cover_data in [{"pos":Vector3(-7,0.65,-4),"size":Vector3(2.2,1.3,1.0)},{"pos":Vector3(8,0.65,-17),"size":Vector3(2.0,1.3,1.0)},{"pos":Vector3(1,0.65,-28),"size":Vector3(2.4,1.3,1.0)}]:
+        var cover := _box("AI_Укрытие",cover_data.pos,cover_data.size,Color(0.22,0.25,0.28))
+        cover.add_to_group("ai_cover")
+        add_child(cover)
     for i in range(8):
         var x := -25.0 if i%2==0 else 25.0
         var z := -35.0+float(i)*9.0
         add_child(_box("Фонарь",Vector3(x,2.2,z),Vector3(0.18,4.4,0.18),Color(0.12,0.13,0.14)))
 func _spawn_enemies() -> void:
-    for p in [Vector3(-8,0.1,-3),Vector3(9,0.1,-7),Vector3(5,0.1,-25)]:
+    var positions := [Vector3(-8,0.1,-3),Vector3(9,0.1,-7),Vector3(5,0.1,-25)]
+    for i in range(positions.size()):
         var enemy := CharacterBody3D.new()
         enemy.set_script(ENEMY_SCRIPT)
-        enemy.position = p
+        enemy.set("enemy_type",i)
+        enemy.position = positions[i]
         add_child(enemy)
         var profile := Node3D.new()
         profile.set_script(NPC_SCRIPT)
@@ -195,6 +212,14 @@ func _update_nearest_npc() -> void:
     elif npc_interaction_active:
         hud.hide_interact()
         npc_interaction_active = false
+
+func _spawn_bodyguards() -> void:
+    for i in range(3):
+        var guard := Node3D.new()
+        guard.set_script(BODYGUARD_SCRIPT)
+        guard.set("follow_index",i)
+        guard.position = Vector3(-2.0+float(i)*2.0,0.1,25.0+float(i))
+        add_child(guard)
 
 func _spawn_motorcade() -> void:
     motorcade = Node3D.new()
@@ -457,10 +482,101 @@ func _remove_emergency_checkpoints() -> void:
     hud.set_objective("Чрезвычайное положение отменено. Блокпосты МВД свёрнуты.")
 
 func _on_interact(building_title: String) -> void:
+    if active_operation == "arrest" and is_instance_valid(nearest_mission_enemy) and player.global_position.distance_to(nearest_mission_enemy.global_position) <= 4.5:
+        if nearest_mission_enemy.has_method("arrest") and nearest_mission_enemy.call("arrest"):
+            _finish_operation(true)
+        return
     if is_instance_valid(nearest_npc):
         hud.set_objective(str(nearest_npc.call("interact")))
         return
     hud.open_inspection(building_title)
+func _start_operation(operation_id: String) -> void:
+    if operation_started or cutscene_running:
+        return
+    active_operation = operation_id
+    operation_started = true
+    mission_hostages.clear()
+    var destination := Vector3(22,0,-31) if operation_id == "clearance" else Vector3(-22,0,-29) if operation_id == "hostages" else Vector3(8,0,-34)
+    is_in_limo = true
+    _run_motorcade_cutscene("special_"+operation_id,destination)
+    await get_tree().create_timer(0.1).timeout
+    while cutscene_running:
+        await get_tree().process_frame
+    _deploy_operation()
+
+func _deploy_operation() -> void:
+    var positions: Array[Vector3] = []
+    if active_operation == "clearance":
+        positions = [Vector3(-3,0.1,-2),Vector3(3,0.1,-5),Vector3(0,0.1,-10)]
+    elif active_operation == "hostages":
+        positions = [Vector3(-4,0.1,-4),Vector3(4,0.1,-5)]
+        var hostage := Node3D.new()
+        hostage.set_script(NPC_SCRIPT)
+        hostage.set("npc_name","Заложник")
+        hostage.set("role","Прохожий")
+        hostage.set("show_body",false)
+        hostage.position = Vector3(0,0.1,-7)
+        hostage.add_to_group("mission_hostages")
+        add_child(hostage)
+        hostage.add_child(_visual_box(Vector3(0.55,1.5,0.4),Vector3(0,0.8,0),Color(0.45,0.35,0.22)))
+        mission_hostages.append(hostage)
+    else:
+        positions = [Vector3(0,0.1,-5)]
+    for i in range(positions.size()):
+        var foe := CharacterBody3D.new()
+        foe.set_script(ENEMY_SCRIPT)
+        foe.set("enemy_type",i % 3 if active_operation != "arrest" else 0)
+        foe.position = player.global_position + positions[i]
+        foe.add_to_group("mission_enemies")
+        add_child(foe)
+        if active_operation == "arrest":
+            operation_target = foe
+    hud.set_objective("Спецоперация: "+_operation_name()+" — "+("подойдите к цели и нажмите «ВЗАИМОДЕЙСТВИЕ»." if active_operation == "arrest" else "нейтрализуйте всех противников."))
+
+func _operation_name() -> String:
+    match active_operation:
+        "clearance": return "Зачистка точки"
+        "hostages": return "Освобождение заложников"
+        "arrest": return "Задержание"
+    return "Спецоперация"
+
+func _update_operation_state() -> void:
+    if not operation_started or not cutscene_running:
+        return
+    if active_operation == "arrest":
+        nearest_mission_enemy = null
+        if is_instance_valid(operation_target) and player.global_position.distance_to(operation_target.global_position) <= 4.5:
+            nearest_mission_enemy = operation_target
+            hud.show_interact("ЦЕЛЬ: ЗАДЕРЖАТЬ")
+    elif get_tree().get_nodes_in_group("mission_enemies").is_empty():
+        _finish_operation(true)
+
+func _finish_operation(success: bool) -> void:
+    if not operation_started:
+        return
+    operation_started = false
+    var reward := 18 if success else -12
+    hud.current_rating = clampi(hud.current_rating+reward,0,100)
+    hud.update_health(player.health,player.max_health)
+    hud.show_operation_report(success,_operation_name(),reward)
+    _save_game()
+
+func _restart_from_save() -> void:
+    get_tree().reload_current_scene()
+
+func _return_from_operation() -> void:
+    if active_operation.is_empty():
+        return
+    active_operation = ""
+    operation_target = null
+    nearest_mission_enemy = null
+    for hostage in mission_hostages:
+        if is_instance_valid(hostage):
+            hostage.queue_free()
+    mission_hostages.clear()
+    is_in_limo = true
+    _run_motorcade_cutscene("government",Vector3(0,0,24))
+
 func _on_decree_selected(decree_name: String,effect: int) -> void:
     hud.apply_decree(decree_name,effect)
     _save_game()
