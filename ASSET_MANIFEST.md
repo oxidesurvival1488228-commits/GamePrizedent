@@ -32,3 +32,12 @@
 ## Runtime model loader
 scripts/asset_model_loader.gd загружает первый подходящий .glb, .gltf или .tscn из папки. Если имя файла содержит подсказку роли (limo, police, hospital, bandit, bodyguard), загрузчик предпочитает его. Если подходящей сцены нет, используется процедурная модель.
 Файлы-модели должны иметь корректный масштаб, ориентацию (вперёд по -Z) и корневой Node3D. Текущая версия выбирает первый совпавший файл в категории; для разных машин и ролей лучше класть отдельные сцены с характерными именами.
+
+## Встроенные Godot-сцены (добавлены в репозиторий)
+Следующие ресурсы — авторские low-poly Godot PackedScene, описанные текстом в .tscn и не требующие Blender или стороннего ZIP:
+- assets/models/vehicles/: limo, police_sedan, suv, sedan, ambulance, press_van.
+- assets/models/characters/: bandit, bodyguard, police_officer, civilian.
+- assets/models/buildings/: hospital, police_station, office, committee.
+- assets/models/city/: road_barrier, street_lamp.
+- assets/models/weapons/: service_pistol.
+Загрузчик регистрирует точные пути в MODEL_FILES, а игровые системы используют их с fallback. Эти сцены не являются копиями ассетов Kenney/Quaternius и не заявляются как скачанные CC0-модели. Это геометрические прототипы для раннего тестирования; финальные модели, UV, текстуры, коллизии и анимации персонажей ещё потребуются.
