@@ -23,6 +23,7 @@ var step_clock := 0.0
 var step_player: AudioStreamPlayer
 var shot_player: AudioStreamPlayer
 var controls_enabled := true
+var weapon_view: Node3D
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 
@@ -31,6 +32,7 @@ func _ready() -> void:
     health = max_health
     ammo_in_magazine = magazine_size
     _ensure_input_actions()
+    _build_weapon_view()
     step_player = null
     shot_player = null
     if not OS.has_feature("android"):
@@ -114,6 +116,8 @@ func _physics_process(delta: float) -> void:
     velocity.z = direction.z * speed
     move_and_slide()
     if input_vector.length() > 0.12 and is_on_floor():
+        if is_instance_valid(weapon_view):
+            weapon_view.position.y = -0.25 + sin(Time.get_ticks_msec()*0.012)*0.012
         step_clock -= delta
         if step_clock <= 0.0:
             _play_audio("step_run" if speed >= run_speed else "step_walk")
@@ -178,3 +182,40 @@ func _play_audio(key: String) -> void:
     var audio := get_tree().get_first_node_in_group("game_audio")
     if audio != null and audio.has_method("play_sfx"):
         audio.play_sfx(key)
+
+func _build_weapon_view() -> void:
+    weapon_view = Node3D.new()
+    weapon_view.name = "TemporaryPistolView"
+    weapon_view.position = Vector3(0.28,-0.25,-0.48)
+    weapon_view.rotation_degrees = Vector3(-4,4,0)
+    camera.add_child(weapon_view)
+    var receiver := MeshInstance3D.new()
+    var body := BoxMesh.new()
+    body.size = Vector3(0.12,0.12,0.34)
+    receiver.mesh = body
+    receiver.position = Vector3(0,-0.015,-0.12)
+    var metal := StandardMaterial3D.new()
+    metal.albedo_color = Color(0.075,0.085,0.095)
+    metal.metallic = 0.72
+    metal.roughness = 0.32
+    receiver.material_override = metal
+    weapon_view.add_child(receiver)
+    var barrel := MeshInstance3D.new()
+    var cylinder := CylinderMesh.new()
+    cylinder.top_radius = 0.025
+    cylinder.bottom_radius = 0.025
+    cylinder.height = 0.2
+    barrel.mesh = cylinder
+    barrel.rotation_degrees.x = 90
+    barrel.position = Vector3(0,0.015,-0.32)
+    barrel.material_override = metal
+    weapon_view.add_child(barrel)
+    var grip := MeshInstance3D.new()
+    var grip_mesh := BoxMesh.new()
+    grip_mesh.size = Vector3(0.085,0.2,0.11)
+    grip.mesh = grip_mesh
+    grip.position = Vector3(0,-0.13,-0.02)
+    var grip_mat := StandardMaterial3D.new()
+    grip_mat.albedo_color = Color(0.12,0.085,0.055)
+    grip.material_override = grip_mat
+    weapon_view.add_child(grip)
