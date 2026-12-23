@@ -137,13 +137,12 @@ func _build_ui() -> void:
 func _on_map_input(event: InputEvent) -> void:
     var tap := false
     var local_pos := Vector2.ZERO
-    var local_event := map_canvas.make_input_local(event)
-    if local_event is InputEventMouseButton and local_event.pressed and local_event.button_index == MOUSE_BUTTON_LEFT:
+    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
         tap = true
-        local_pos = local_event.position
-    elif local_event is InputEventScreenTouch and local_event.pressed:
+        local_pos = event.position
+    elif event is InputEventScreenTouch and event.pressed:
         tap = true
-        local_pos = local_event.position
+        local_pos = event.position
     if not tap or local_pos.x < 0 or local_pos.y < 0 or local_pos.x > 580 or local_pos.y > 390:
         return
     var world_x := (local_pos.x / 580.0 - 0.5) * 80.0
