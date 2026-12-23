@@ -246,3 +246,12 @@ func _update_pedestrians(delta: float) -> void:
         if direction.length() > 0.2:
             person.velocity = direction.normalized() * (4.8 if fleeing else 1.6)
             person.move_and_slide()
+
+func on_gunshot(origin: Vector3) -> void:
+    for person in pedestrians:
+        if is_instance_valid(person) and person.global_position.distance_to(origin) <= 38.0:
+            person.set_meta("flee_timer",4.0)
+func on_emergency() -> void:
+    for person in pedestrians:
+        if is_instance_valid(person):
+            person.set_meta("flee_timer",6.0)
