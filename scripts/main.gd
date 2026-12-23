@@ -277,6 +277,10 @@ func _on_desk_pressed() -> void:
     player.set_control_enabled(false)
     player.camera.current = false
     terminal_camera.current = true
+    if is_instance_valid(terminal_instance):
+        terminal_instance.visible = true
+        hud.show_desk_interact(false)
+        return
     terminal_instance = CanvasLayer.new()
     terminal_instance.set_script(TERMINAL_SCRIPT)
     terminal_instance.rating = hud.current_rating
