@@ -137,19 +137,19 @@ func _build_ui() -> void:
 func _on_map_input(event: InputEvent) -> void:
     var tap := false
     var local_pos := Vector2.ZERO
-    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+    var local_event := map_canvas.make_input_local(event)
+    if local_event is InputEventMouseButton and local_event.pressed and local_event.button_index == MOUSE_BUTTON_LEFT:
         tap = true
-        local_pos = event.position
-    elif event is InputEventScreenTouch and event.pressed:
+        local_pos = local_event.position
+    elif local_event is InputEventScreenTouch and local_event.pressed:
         tap = true
-        local_pos = event.position
+        local_pos = local_event.position
     if not tap or local_pos.x < 0 or local_pos.y < 0 or local_pos.x > 580 or local_pos.y > 390:
         return
     var world_x := (local_pos.x / 580.0 - 0.5) * 80.0
     var world_z := (local_pos.y / 390.0 - 0.5) * 80.0
     free_marker.position = local_pos - Vector2(10,25)
     free_marker.visible = true
-    map_canvas.accept_event()
     await get_tree().create_timer(0.35).timeout
     destination_selected.emit("custom",Vector3(world_x,0,world_z))
     close_map()
