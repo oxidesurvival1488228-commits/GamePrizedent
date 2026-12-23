@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
         if save_clock >= 5.0:
             save_clock = 0.0
             _save_game()
-        var near_limo := is_in_limo or player.global_position.distance_to(motorcade.limo.global_position) <= 4.5
+        var near_limo := not is_in_personal_car and (is_in_limo or player.global_position.distance_to(motorcade.limo.global_position) <= 4.5)
         hud.show_vehicle_interact(near_limo,is_in_limo)
         var near_personal := is_in_personal_car or player.global_position.distance_to(personal_car.global_position) <= 4.0
         hud.show_personal_vehicle_interact(near_personal,is_in_personal_car)
@@ -333,6 +333,8 @@ func _box(label: String,pos: Vector3,size: Vector3,color: Color) -> StaticBody3D
     body.add_child(collision)
     return body
 func _on_vehicle_interact() -> void:
+    if is_in_personal_car:
+        return
     if is_in_limo:
         is_in_limo = false
         player.visible = true
@@ -372,7 +374,7 @@ func _notification(what: int) -> void:
         _save_game()
 
 func _on_desk_pressed() -> void:
-    if terminal_open or is_in_limo:
+    if terminal_open or is_in_limo or is_in_personal_car:
         return
     terminal_open = true
     player.set_control_enabled(false)
