@@ -11,6 +11,7 @@ const CITY_SCRIPT := preload("res://scripts/city_atmosphere.gd")
 const PHONE_SCRIPT := preload("res://scripts/president_phone.gd")
 const AUDIO_SCRIPT := preload("res://scripts/audio_asset_manager.gd")
 const INTERIOR_SCRIPT := preload("res://scripts/interior_system.gd")
+const MODEL_LOADER := preload("res://scripts/asset_model_loader.gd")
 var player
 var hud
 var motorcade
@@ -135,7 +136,16 @@ func _make_world() -> void:
     world_env.environment = env
     add_child(world_env)
 func _make_building(pos: Vector3,size: Vector3,title: String) -> void:
-    add_child(_box(title,pos+Vector3(0,size.y/2,0),size,Color(0.38,0.42,0.46)))
+    var token := "hospital" if title.contains("больниц") else "police" if title.contains("внутренних дел") else "office"
+    var imported := MODEL_LOADER.instantiate_model("buildings",[token])
+    if imported != null:
+        imported.name = "Imported_"+title
+        imported.position = pos
+        var scale_factor := minf(size.x/12.0,size.z/12.0)
+        imported.scale = Vector3.ONE * maxf(0.6,scale_factor)
+        add_child(imported)
+    else:
+        add_child(_box(title,pos+Vector3(0,size.y/2,0),size,Color(0.38,0.42,0.46)))
     var entrance := _box("Вход",pos+Vector3(0,1.1,size.z/2+0.08),Vector3(1.7,2.2,0.18),Color(0.12,0.16,0.2))
     entrance.add_to_group("building_doors")
     add_child(entrance)
@@ -149,6 +159,7 @@ func _make_building(pos: Vector3,size: Vector3,title: String) -> void:
     trigger.position = pos+Vector3(0,1.5,size.z/2+2)
     trigger.building_title = title
     add_child(trigger)
+
 func _resolve_map_destination(requested: Vector3):
     if absf(requested.x) > 42.0 or absf(requested.z) > 42.0:
         return null
