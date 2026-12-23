@@ -12,6 +12,9 @@ var hud: CanvasLayer
 var joystick_vector := Vector2.ZERO
 var health := 100.0
 var fire_clock := 0.0
+var step_clock := 0.0
+var step_player: AudioStreamPlayer
+var shot_player: AudioStreamPlayer
 var controls_enabled := true
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -20,8 +23,30 @@ func _ready() -> void:
     add_to_group("player")
     health = max_health
     _ensure_input_actions()
+    step_player = AudioStreamPlayer.new()
+    shot_player = AudioStreamPlayer.new()
+    add_child(step_player)
+    add_child(shot_player)
+    step_player.stream = _make_tone(95.0,0.055,0.16)
+    shot_player.stream = _make_tone(62.0,0.12,0.32)
     if not OS.has_feature("android"):
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _make_tone(frequency: float,duration: float,volume: float) -> AudioStreamWAV:
+    var rate := 22050
+    var count := int(rate*duration)
+    var data := PackedByteArray()
+    data.resize(count*2)
+    for i in range(count):
+        var envelope := 1.0-float(i)/float(count)
+        var sample := sin(TAU*frequency*float(i)/float(rate))*envelope*volume
+        data.encode_s16(i*2,int(clamp(sample,-1.0,1.0)*32767.0))
+    var stream := AudioStreamWAV.new()
+    stream.format = AudioStreamWAV.FORMAT_16_BITS
+    stream.mix_rate = rate
+    stream.stereo = false
+    stream.data = data
+    return stream
 
 func _ensure_input_actions() -> void:
     var keys := {"move_forward":KEY_W,"move_back":KEY_S,"move_left":KEY_A,"move_right":KEY_D,"run":KEY_SHIFT}
@@ -63,6 +88,7 @@ func _process(delta: float) -> void:
     fire_clock = maxf(0.0, fire_clock - delta)
     if controls_enabled and Input.is_action_pressed("fire") and fire_clock <= 0.0 and health > 0.0:
         fire_clock = fire_interval
+        shot_player.play()
         _fire_weapon()
 
 func _physics_process(delta: float) -> void:
@@ -80,6 +106,13 @@ func _physics_process(delta: float) -> void:
     velocity.x = direction.x * speed
     velocity.z = direction.z * speed
     move_and_slide()
+    if input_vector.length() > 0.12 and is_on_floor():
+        step_clock -= delta
+        if step_clock <= 0.0:
+            step_player.play()
+            step_clock = 0.42 if speed == run_speed else 0.58
+    else:
+        step_clock = 0.0
 
 func _fire_weapon() -> void:
     var origin := camera.global_position
