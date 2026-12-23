@@ -56,6 +56,8 @@ func _build_roads() -> void:
         _road("Поперечная улица",Vector3(0,0.02,z),Vector3(82,0.12,8))
         _marking(Vector3(0,0.09,z),Vector3(76,0.015,0.12))
     for x in [-26.0,0.0,26.0]:
+        _sidewalk(Vector3(x-5.1,0.055,-3),Vector3(1.8,0.08,82))
+        _sidewalk(Vector3(x+5.1,0.055,-3),Vector3(1.8,0.08,82))
         for z in [-30.0,-5.0,20.0]:
             var crossing := MeshInstance3D.new()
             var mesh := BoxMesh.new()
@@ -78,6 +80,10 @@ func _road(label: String,pos: Vector3,size: Vector3) -> void:
     mesh.mesh = box
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.075,0.085,0.095)
+    var asphalt_path := "res://assets/textures/asphalt_01_diffuse.jpg"
+    if ResourceLoader.exists(asphalt_path):
+        mat.albedo_texture = load(asphalt_path)
+        mat.uv1_scale = Vector3(8,8,1)
     mesh.material_override = mat
     body.add_child(mesh)
     var collision := CollisionShape3D.new()
@@ -86,6 +92,19 @@ func _road(label: String,pos: Vector3,size: Vector3) -> void:
     collision.shape = shape
     body.add_child(collision)
     add_child(body)
+func _sidewalk(pos: Vector3,size: Vector3) -> void:
+    var mesh_node := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    mesh_node.mesh = mesh
+    mesh_node.position = pos
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.34,0.35,0.34)
+    var pavement_path := "res://assets/textures/concrete_pavement_diffuse.jpg"
+    if ResourceLoader.exists(pavement_path):
+        mat.albedo_texture = load(pavement_path)
+    mesh_node.material_override = mat
+    add_child(mesh_node)
 func _marking(pos: Vector3,size: Vector3) -> void:
     var marker := MeshInstance3D.new()
     var mesh := BoxMesh.new()
@@ -149,8 +168,8 @@ func _build_districts() -> void:
         building.add_child(collision)
         add_child(building)
 func _build_lamps() -> void:
-    for x in [-31.0,-21.0,-5.0,5.0,21.0,31.0]:
-        for z in [-30.0,-5.0,20.0]:
+    for x in [-31.0,0.0,31.0]:
+        for z in [-30.0,20.0]:
             var pole := MeshInstance3D.new()
             var mesh := CylinderMesh.new()
             mesh.top_radius = 0.07
@@ -189,6 +208,9 @@ func set_weather(is_rain: bool) -> void:
     rainy = is_rain
     if is_instance_valid(rain):
         rain.emitting = rainy
+    var audio := get_tree().get_first_node_in_group("game_audio")
+    if audio != null and audio.has_method("set_rain"):
+        audio.set_rain(rainy)
 func _spawn_pedestrians() -> void:
     var routes := [
         [Vector3(-20,0.1,-5),Vector3(-20,0.1,18),Vector3(-5,0.1,18)],
@@ -265,6 +287,8 @@ func _update_pedestrians(delta: float) -> void:
         if direction.length() > 0.2:
             person.velocity = direction.normalized() * (4.8 if fleeing else 1.6)
             person.move_and_slide()
+        if person.get_child_count() > 0 and person.get_child(0) is MeshInstance3D:
+            person.get_child(0).rotation.z = sin(elapsed*8.0+float(person.get_instance_id()%11))*0.07 if direction.length() > 0.2 else 0.0
 
 func on_gunshot(origin: Vector3) -> void:
     for person in pedestrians:
