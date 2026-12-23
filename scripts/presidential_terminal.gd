@@ -26,59 +26,70 @@ func _build() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(root)
     var bg := ColorRect.new()
-    bg.color = Color(0.035,0.055,0.075)
+    bg.color = Color(0.025,0.045,0.07)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.add_child(bg)
-    var shell := PanelContainer.new()
-    shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shell.add_theme_stylebox_override("panel",_style(Color(0.07,0.1,0.13),Color(0.2,0.65,0.8)))
-    root.add_child(shell)
-    var layout := VBoxContainer.new()
-    layout.add_theme_constant_override("separation",10)
-    shell.add_child(layout)
-    var header := HBoxContainer.new()
-    layout.add_child(header)
+    var desktop := VBoxContainer.new()
+    desktop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    desktop.add_theme_constant_override("separation",14)
+    root.add_child(desktop)
+    var bar := HBoxContainer.new()
+    desktop.add_child(bar)
     var heading := Label.new()
-    heading.text = "ВЕЛОРИЯ  /  ПРЕЗИДЕНТСКИЙ ТЕРМИНАЛ"
-    heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    heading.text = "ВЕЛОРИЯ  /  РАБОЧИЙ СТОЛ ПРЕЗИДЕНТА"
     heading.add_theme_font_size_override("font_size",24)
-    header.add_child(heading)
-    var close := Button.new()
-    close.text = "ВЕРНУТЬСЯ В ИГРУ"
-    close.pressed.connect(func(): terminal_closed.emit(); visible = false)
-    header.add_child(close)
+    heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    bar.add_child(heading)
     status = Label.new()
-    layout.add_child(status)
-    var desktop := HBoxContainer.new()
-    desktop.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    layout.add_child(desktop)
-    var sidebar := VBoxContainer.new()
-    sidebar.custom_minimum_size.x = 185
-    desktop.add_child(sidebar)
-    for entry in ["Рабочий стол","Указы","Сводка города","Активные указы","Журнал указов"]:
-        var b := Button.new()
-        b.text = entry
-        b.pressed.connect(_navigate.bind(entry))
-        sidebar.add_child(b)
-    var content := VBoxContainer.new()
-    content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    desktop.add_child(content)
-    var title := Label.new()
-    title.text = "ЦЕНТР ПРИНЯТИЯ РЕШЕНИЙ"
-    title.add_theme_font_size_override("font_size",20)
-    content.add_child(title)
-    var categories := HFlowContainer.new()
-    content.add_child(categories)
-    for cat in ["Все","Государственные органы","Экономика","Социальная политика","Безопасность","Внешние и символические"]:
-        var b := Button.new()
-        b.text = cat
-        b.pressed.connect(_set_category.bind(cat))
-        categories.add_child(b)
+    bar.add_child(status)
+    var exit := Button.new()
+    exit.text = "ВЫЙТИ"
+    exit.pressed.connect(func(): terminal_closed.emit(); visible = false)
+    bar.add_child(exit)
+    var icon_grid := GridContainer.new()
+    icon_grid.columns = 2
+    icon_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    desktop.add_child(icon_grid)
+    for entry in ["Указы","Сводка","Журнал","Настройки"]:
+        var icon := Button.new()
+        icon.text = "▣\n"+entry
+        icon.custom_minimum_size = Vector2(220,120)
+        icon.add_theme_font_size_override("font_size",22)
+        icon.pressed.connect(_navigate.bind(entry))
+        icon_grid.add_child(icon)
+    var hint := Label.new()
+    hint.text = "Выберите папку на рабочем столе. Окна открываются поверх рабочего стола."
+    desktop.add_child(hint)
+    var window := PanelContainer.new()
+    window.name = "DesktopWindow"
+    window.set_anchors_preset(Control.PRESET_CENTER)
+    window.position = Vector2(-390,-260)
+    window.size = Vector2(780,520)
+    window.visible = false
+    window.z_index = 10
+    root.add_child(window)
+    var window_layout := VBoxContainer.new()
+    window.add_child(window_layout)
+    var window_bar := HBoxContainer.new()
+    window_layout.add_child(window_bar)
+    var window_title := Label.new()
+    window_title.name = "WindowTitle"
+    window_title.text = "ОКНО"
+    window_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    window_bar.add_child(window_title)
+    var minimize := Button.new()
+    minimize.text = "СВЕРНУТЬ"
+    minimize.pressed.connect(func(): window.visible = false)
+    window_bar.add_child(minimize)
+    var close := Button.new()
+    close.text = "ЗАКРЫТЬ"
+    close.pressed.connect(func(): window.visible = false)
+    window_bar.add_child(close)
     var split := HSplitContainer.new()
     split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    content.add_child(split)
+    window_layout.add_child(split)
     var scroll := ScrollContainer.new()
-    scroll.custom_minimum_size.x = 390
+    scroll.custom_minimum_size.x = 360
     split.add_child(scroll)
     list_box = VBoxContainer.new()
     list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -98,9 +109,7 @@ func _build() -> void:
     sign.custom_minimum_size.y = 54
     sign.pressed.connect(_sign_selected)
     detail_box.add_child(sign)
-    var footer := Label.new()
-    footer.text = "Документы сохраняются в журнале текущей сессии. Сохранение между запусками — следующий этап."
-    layout.add_child(footer)
+    _refresh()
 func _style(fill: Color,border_color: Color) -> StyleBoxFlat:
     var s := StyleBoxFlat.new()
     s.bg_color = fill
@@ -154,22 +163,25 @@ func _on_document_signed(data: Dictionary) -> void:
 func _on_document_closed() -> void:
     document_instance = null
 func _navigate(page: String) -> void:
+    var window := get_node_or_null("Control/DesktopWindow")
+    if window == null:
+        window = find_child("DesktopWindow",true,false)
+    if window:
+        window.visible = true
+        var window_title := window.find_child("WindowTitle",true,false) as Label
+        if window_title:
+            window_title.text = page.to_upper()
     if page == "Указы":
         category = "Все"
         _refresh()
-    elif page == "Сводка города":
-        detail.text = "СВОДКА ГОРОДА\nРейтинг: %d\nПорядок: %d\nРепутация организаций:\n%s" % [rating,city_order,str(organization_reputation)]
-    elif page == "Активные указы":
-        detail.text = "АКТИВНЫЕ УКАЗЫ\n%s\n\nЧП можно отменить кнопкой ниже." % str(active_decrees)
-        if "emergency" in active_decrees:
-            var cancel := Button.new()
-            cancel.text = "ОТМЕНИТЬ ЧРЕЗВЫЧАЙНОЕ ПОЛОЖЕНИЕ"
-            cancel.pressed.connect(_cancel_emergency)
-            list_box.add_child(cancel)
-    elif page == "Журнал указов":
+    elif page == "Сводка" or page == "Настройки":
+        for child in list_box.get_children():
+            child.queue_free()
+        detail.text = "СВОДКА ГОРОДА\nРейтинг: %d\nПорядок: %d\nАктивные указы: %d\nРепутация организаций:\n%s\n\nНАСТРОЙКИ\nИнтерфейс работает в локальном режиме." % [rating,city_order,active_decrees.size(),str(organization_reputation)]
+    elif page == "Журнал":
+        for child in list_box.get_children():
+            child.queue_free()
         detail.text = "ЖУРНАЛ ПОДПИСАНИЯ\n%s" % ("\n".join(decree_log) if not decree_log.is_empty() else "Подписанных указов пока нет.")
-    else:
-        detail.text = "РАБОЧИЙ СТОЛ\nУказы • Сводка города • Активные решения • Журнал указов"
 func _cancel_emergency() -> void:
     active_decrees.erase("emergency")
     city_order = clampi(city_order+2,0,100)
