@@ -1,4 +1,5 @@
 extends CharacterBody3D
+const MODEL_LOADER := preload("res://scripts/asset_model_loader.gd")
 
 @export var follow_index := 0
 @export var follow_speed := 4.2
@@ -11,16 +12,22 @@ var health := 80.0
 
 func _ready() -> void:
     add_to_group("presidential_bodyguards")
-    var body := MeshInstance3D.new()
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.32
-    capsule.height = 1.7
-    body.mesh = capsule
-    body.position.y = 0.85
-    var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.07,0.1,0.16)
-    body.material_override = material
-    add_child(body)
+    var model := MODEL_LOADER.instantiate_model("characters",["bodyguard","soldier","character"])
+    if model != null:
+        model.name = "ImportedBodyguardModel"
+        model.scale = Vector3.ONE * 0.95
+        add_child(model)
+    else:
+        var body := MeshInstance3D.new()
+        var capsule := CapsuleMesh.new()
+        capsule.radius = 0.32
+        capsule.height = 1.7
+        body.mesh = capsule
+        body.position.y = 0.85
+        var material := StandardMaterial3D.new()
+        material.albedo_color = Color(0.07,0.1,0.16)
+        body.material_override = material
+        add_child(body)
     var hit_shape := CollisionShape3D.new()
     var capsule_shape := CapsuleShape3D.new()
     capsule_shape.radius = 0.34
