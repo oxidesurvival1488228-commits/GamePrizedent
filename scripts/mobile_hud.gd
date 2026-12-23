@@ -154,7 +154,6 @@ func _on_map_input(event: InputEvent) -> void:
     var world_z := (local_pos.y / 390.0 - 0.5) * 80.0
     free_marker.position = local_pos - Vector2(10,25)
     free_marker.visible = true
-    await get_tree().create_timer(0.35).timeout
     destination_selected.emit("custom",Vector3(world_x,0,world_z))
     close_map()
 
