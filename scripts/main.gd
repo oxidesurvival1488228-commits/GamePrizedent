@@ -7,6 +7,8 @@ const MOTORCADE_SCRIPT := preload("res://scripts/motorcade_manager.gd")
 const TERMINAL_SCRIPT := preload("res://scripts/presidential_terminal.gd")
 const NPC_SCRIPT := preload("res://scripts/npc_dialogue.gd")
 const BODYGUARD_SCRIPT := preload("res://scripts/bodyguard.gd")
+const CITY_SCRIPT := preload("res://scripts/city_atmosphere.gd")
+const PHONE_SCRIPT := preload("res://scripts/president_phone.gd")
 var player
 var hud
 var motorcade
@@ -32,6 +34,8 @@ var operation_target: Node3D
 var operation_started := false
 var operation_time_left := 180.0
 var mission_hostages: Array[Node3D] = []
+var city_system: Node3D
+var phone
 var nearest_mission_enemy: Node3D
 func _ready() -> void:
     _make_world()
@@ -40,6 +44,14 @@ func _ready() -> void:
     add_child(player)
     hud = HUD_SCENE.instantiate()
     add_child(hud)
+    city_system = Node3D.new()
+    city_system.set_script(CITY_SCRIPT)
+    add_child(city_system)
+    city_system.setup(player)
+    phone = CanvasLayer.new()
+    phone.set_script(PHONE_SCRIPT)
+    add_child(phone)
+    hud.phone_pressed.connect(func(): phone.visible = not phone.visible)
     hud.interact_pressed.connect(_on_interact)
     hud.decree_selected.connect(_on_decree_selected)
     hud.destination_selected.connect(_on_destination_selected)
@@ -419,6 +431,9 @@ func _on_desk_pressed() -> void:
     hud.show_desk_interact(false)
 
 func _on_terminal_decree_signed(decree: Dictionary) -> void:
+    if is_instance_valid(phone):
+        phone.add_news("Подписан указ: "+str(decree.get("name","Указ")))
+        phone.add_message("Президент подписал новый документ: "+str(decree.get("name","Указ")))
     var decree_id := str(decree.get("id",""))
     if decree_id == "emergency":
         _activate_emergency_checkpoints()
@@ -446,6 +461,9 @@ func _on_present_identity() -> void:
         hud.set_objective("Удостоверение Президента Республики Велория действительно.")
 
 func _activate_emergency_checkpoints() -> void:
+    if is_instance_valid(phone):
+        phone.add_news("В Новограде введено чрезвычайное положение.")
+        phone.add_call("МВД: режим ЧП активирован, посты развёрнуты.")
     _remove_emergency_checkpoints()
     var locations := [Vector3(0,0,2),Vector3(-15,0,-8),Vector3(16,0,-18),Vector3(0,0,-31)]
     for index in range(locations.size()):
@@ -494,6 +512,9 @@ func _on_interact(building_title: String) -> void:
 func _start_operation(operation_id: String) -> void:
     if operation_started or cutscene_running:
         return
+    if is_instance_valid(phone):
+        phone.add_news("Начата специальная операция: "+operation_id)
+        phone.add_call("Оперативный штаб: получено распоряжение по операции "+operation_id)
     active_operation = operation_id
     operation_started = true
     operation_time_left = 180.0
@@ -561,6 +582,9 @@ func _finish_operation(success: bool) -> void:
     if not operation_started:
         return
     operation_started = false
+    if is_instance_valid(phone):
+        phone.add_news("Спецоперация: "+("успех" if success else "провал")+". Рейтинг изменён.")
+        phone.add_message("Оперативный штаб передал итоговый отчёт.")
     if not success:
         for foe in get_tree().get_nodes_in_group("mission_enemies"):
             if is_instance_valid(foe):
@@ -576,6 +600,8 @@ func _restart_from_save() -> void:
     get_tree().reload_current_scene()
 
 func _return_from_operation() -> void:
+    if is_instance_valid(phone):
+        phone.add_call("Телохранитель: кортеж готов к возвращению в правительство.")
     if active_operation.is_empty():
         return
     active_operation = ""
