@@ -153,8 +153,9 @@ func _on_map_input(event: InputEvent) -> void:
     close_map()
     map_canvas.accept_event()
 
-func show_vehicle_interact(show: bool) -> void:
+func show_vehicle_interact(show: bool, inside: bool = false) -> void:
     vehicle_button.visible = show
+    vehicle_button.text = "ВЫЙТИ ИЗ ЛИМУЗИНА" if inside else "СЕСТЬ В ЛИМУЗИН"
 
 func _button(parent: Control,label: String,pos: Vector2,size: Vector2) -> Button:
     var button := Button.new()
