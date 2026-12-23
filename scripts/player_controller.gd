@@ -7,6 +7,12 @@ extends CharacterBody3D
 @export var weapon_damage := 35.0
 @export var weapon_range := 45.0
 @export var fire_interval := 0.22
+@export var magazine_size := 12
+@export var reserve_ammo := 60
+@export var reload_seconds := 1.65
+var ammo_in_magazine := 12
+var is_reloading := false
+var reload_clock := 0.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var hud
 var joystick_vector := Vector2.ZERO
@@ -22,6 +28,7 @@ var controls_enabled := true
 func _ready() -> void:
     add_to_group("player")
     health = max_health
+    ammo_in_magazine = magazine_size
     _ensure_input_actions()
     step_player = AudioStreamPlayer.new()
     shot_player = AudioStreamPlayer.new()
@@ -46,6 +53,8 @@ func set_hud(value) -> void:
     hud.joystick_changed.connect(_on_joystick_changed)
     hud.look_dragged.connect(_on_look_dragged)
     hud.update_health(health, max_health)
+    hud.update_ammo(ammo_in_magazine,reserve_ammo,magazine_size,"Пистолет")
+    hud.reload_pressed.connect(reload_weapon)
 
 func set_control_enabled(enabled: bool) -> void:
     controls_enabled = enabled
@@ -68,10 +77,26 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
     fire_clock = maxf(0.0, fire_clock - delta)
-    if controls_enabled and Input.is_action_pressed("fire") and fire_clock <= 0.0 and health > 0.0:
+    if is_reloading:
+        reload_clock -= delta
+        if reload_clock <= 0.0:
+            var loaded := mini(magazine_size-ammo_in_magazine,reserve_ammo)
+            ammo_in_magazine += loaded
+            reserve_ammo -= loaded
+            is_reloading = false
+            if hud != null:
+                hud.set_objective("Перезарядка завершена.")
+                hud.update_ammo(ammo_in_magazine,reserve_ammo,magazine_size,"Пистолет")
+    if controls_enabled and Input.is_action_pressed("fire") and fire_clock <= 0.0 and health > 0.0 and not is_reloading:
         fire_clock = fire_interval
-        shot_player.play()
-        _fire_weapon()
+        if ammo_in_magazine > 0:
+            ammo_in_magazine -= 1
+            shot_player.play()
+            _fire_weapon()
+            if hud != null:
+                hud.update_ammo(ammo_in_magazine,reserve_ammo,magazine_size,"Пистолет")
+        elif hud != null:
+            hud.set_objective("Магазин пуст. Нажмите «ПЕРЕЗАРЯДКА».")
 
 func _physics_process(delta: float) -> void:
     if not controls_enabled or health <= 0.0:
@@ -95,6 +120,19 @@ func _physics_process(delta: float) -> void:
             step_clock = 0.42 if speed == run_speed else 0.58
     else:
         step_clock = 0.0
+
+func reload_weapon() -> void:
+    if is_reloading or ammo_in_magazine >= magazine_size or reserve_ammo <= 0 or health <= 0.0:
+        return
+    is_reloading = true
+    reload_clock = reload_seconds
+    if hud != null:
+        hud.set_objective("Перезарядка…")
+
+func add_ammo(amount: int) -> void:
+    reserve_ammo += maxi(0,amount)
+    if hud != null:
+        hud.update_ammo(ammo_in_magazine,reserve_ammo,magazine_size,"Пистолет")
 
 func _fire_weapon() -> void:
     var origin := camera.global_position
@@ -120,7 +158,8 @@ func take_damage(amount: float) -> void:
     if hud != null:
         hud.update_health(health, max_health)
     if health <= 0.0 and hud != null:
-        hud.set_objective("Вы выведены из строя. Требуется перезапуск миссии.")
+        controls_enabled = false
+        hud.show_death_screen()
 
 func _on_joystick_changed(value: Vector2) -> void:
     joystick_vector = value
