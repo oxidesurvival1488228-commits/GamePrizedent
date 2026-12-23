@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/building_interactable.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="TriggerShape"]
+size = Vector3(7, 3, 7)
+
+[node name="BuildingInteractable" type="Area3D"]
+script = ExtResource("1")
+building_title = "Министерство внутренних дел"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("TriggerShape")
