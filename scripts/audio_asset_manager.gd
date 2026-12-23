@@ -12,7 +12,7 @@ func _ready() -> void:
         if ResourceLoader.exists(path):
             p.stream = load(path)
             if key in ["rain","ambient"]:
-                p.finished.connect(func(): if p.stream != null and not p.playing: p.play())
+                p.finished.connect(_on_loop_finished.bind(p))
     if players.ambient.stream != null:
         players.ambient.volume_db = -22.0
         players.ambient.play()
@@ -32,3 +32,7 @@ func set_siren(enabled: bool) -> void:
         play_sfx("siren")
     elif players.has("siren"):
         players.siren.stop()
+
+func _on_loop_finished(player: AudioStreamPlayer) -> void:
+    if is_instance_valid(player) and player.stream != null and not player.playing:
+        player.play()
