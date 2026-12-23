@@ -434,10 +434,12 @@ func _activate_emergency_checkpoints() -> void:
             patrol_car.add_child(_visual_box(Vector3(1.4,0.18,0.35),Vector3(0,1.13,0),Color(0.12,0.35,0.8)))
         for officer_index in range(2):
             var officer := Node3D.new()
+            officer.set_script(NPC_SCRIPT)
+            officer.set("npc_name","Постовой %02d-%02d" % [index+1,officer_index+1])
+            officer.set("role","ППС")
+            officer.set("show_body",true)
             officer.position = Vector3(-0.9+float(officer_index)*1.8,0,-2.4)
             checkpoint.add_child(officer)
-            officer.add_child(_visual_box(Vector3(0.55,1.65,0.35),Vector3(0,0.85,0),Color(0.07,0.16,0.32)))
-            officer.add_child(_visual_box(Vector3(0.38,0.38,0.38),Vector3(0,1.85,0),Color(0.72,0.58,0.43)))
         var sign := Label3D.new()
         sign.text = "БЛОКПОСТ МВД • РЕЖИМ ЧП"
         sign.position = Vector3(0,2.8,0)
