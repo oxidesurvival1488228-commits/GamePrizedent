@@ -18,7 +18,7 @@ var save_clock := 0.0
 func _ready() -> void:
     _make_world()
     player = PLAYER_SCENE.instantiate()
-    player.position = Vector3(0,0.1,19)
+    player.position = Vector3(0,0.1,29.5)
     add_child(player)
     hud = HUD_SCENE.instantiate()
     add_child(hud)
