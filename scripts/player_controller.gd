@@ -7,13 +7,12 @@ extends CharacterBody3D
 @export var weapon_damage := 35.0
 @export var weapon_range := 45.0
 @export var fire_interval := 0.22
-
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var hud: CanvasLayer
 var joystick_vector := Vector2.ZERO
 var health := 100.0
 var fire_clock := 0.0
-
+var controls_enabled := true
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 
@@ -25,13 +24,7 @@ func _ready() -> void:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _ensure_input_actions() -> void:
-    var keys := {
-        "move_forward": KEY_W,
-        "move_back": KEY_S,
-        "move_left": KEY_A,
-        "move_right": KEY_D,
-        "run": KEY_SHIFT
-    }
+    var keys := {"move_forward":KEY_W,"move_back":KEY_S,"move_left":KEY_A,"move_right":KEY_D,"run":KEY_SHIFT}
     for action in keys:
         if not InputMap.has_action(action):
             InputMap.add_action(action)
@@ -47,7 +40,20 @@ func set_hud(value: CanvasLayer) -> void:
     hud.look_dragged.connect(_on_look_dragged)
     hud.update_health(health, max_health)
 
+func set_control_enabled(enabled: bool) -> void:
+    controls_enabled = enabled
+    joystick_vector = Vector2.ZERO
+    velocity = Vector3.ZERO
+
+func set_player_visible(enabled: bool) -> void:
+    for child in get_children():
+        if child is Node3D:
+            child.visible = enabled
+    camera.current = enabled
+
 func _unhandled_input(event: InputEvent) -> void:
+    if not controls_enabled:
+        return
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         _rotate_view(event.relative)
     if event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed:
@@ -55,12 +61,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
     fire_clock = maxf(0.0, fire_clock - delta)
-    if Input.is_action_pressed("fire") and fire_clock <= 0.0 and health > 0.0:
+    if controls_enabled and Input.is_action_pressed("fire") and fire_clock <= 0.0 and health > 0.0:
         fire_clock = fire_interval
         _fire_weapon()
 
 func _physics_process(delta: float) -> void:
-    if health <= 0.0:
+    if not controls_enabled or health <= 0.0:
         velocity = Vector3.ZERO
         return
     if not is_on_floor():
@@ -100,7 +106,8 @@ func _on_joystick_changed(value: Vector2) -> void:
     joystick_vector = value
 
 func _on_look_dragged(delta: Vector2) -> void:
-    _rotate_view(delta)
+    if controls_enabled:
+        _rotate_view(delta)
 
 func _rotate_view(delta: Vector2) -> void:
     rotate_y(-delta.x * mouse_sensitivity)
