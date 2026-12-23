@@ -8,7 +8,7 @@ extends CharacterBody3D
 @export var weapon_range := 45.0
 @export var fire_interval := 0.22
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-var hud: CanvasLayer
+var hud
 var joystick_vector := Vector2.ZERO
 var health := 100.0
 var fire_clock := 0.0
@@ -59,7 +59,7 @@ func _ensure_input_actions() -> void:
     if not InputMap.has_action("fire"):
         InputMap.add_action("fire")
 
-func set_hud(value: CanvasLayer) -> void:
+func set_hud(value) -> void:
     hud = value
     hud.joystick_changed.connect(_on_joystick_changed)
     hud.look_dragged.connect(_on_look_dragged)
