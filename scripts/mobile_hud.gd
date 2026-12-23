@@ -263,7 +263,7 @@ func show_identity_card() -> void:
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     card.add_child(subtitle)
     card.add_child(HSeparator.new())
-    for line in ["Фамилия, имя: Алексей Воронцов","Должность: Президент Республики Велория","Страна: Республика Велория","Номер: VL-PRES-0001","Статус: Действительно"]:
+    for line in ["Фамилия, имя: Президент Республики Велория","Должность: Президент Республики Велория","Страна: Республика Велория","Номер: VL-PRES-0001","Статус: Действительно"]:
         var row := Label.new()
         row.text = line
         row.add_theme_font_size_override("font_size",18)
