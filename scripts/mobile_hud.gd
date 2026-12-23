@@ -234,7 +234,7 @@ func update_health(value: float,maximum: float) -> void:
     status_label.text = "ЗДОРОВЬЕ: "+str(roundi(value))+"/"+str(roundi(maximum))+"    РЕЙТИНГ: "+str(current_rating)
 func show_interact(title: String) -> void:
     nearby_building = title
-    interact_button.text = "ОБЩАТЬСЯ: "+title
+    interact_button.text = "ВЗАИМОДЕЙСТВИЕ: "+title
     interact_button.visible = true
     identity_present_button.visible = true
 func hide_interact() -> void:
