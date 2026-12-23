@@ -5,6 +5,7 @@ const BRAND := "STATE OF LOVE"
 const OFFICE := "OFFICE OF THE PRESIDENT"
 const COUNTRY := "Республика Велория"
 const PRESIDENT_NAME := "Александр Воронцов"
+const PRESIDENT_TITLE := "Президент Республики Велория"
 const CITY_DEFAULT := "Новоград"
 const DATE_DEFAULT := "23 декабря 2026 года"
 const BORDER := Color(0.35,0.07,0.12)
@@ -35,11 +36,11 @@ func _build() -> void:
     center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(center)
     var outer := VBoxContainer.new()
-    outer.custom_minimum_size = Vector2(540,710)
+    outer.custom_minimum_size = Vector2(500,665)
     outer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     center.add_child(outer)
     paper = PanelContainer.new()
-    paper.custom_minimum_size = Vector2(470,665)
+    paper.custom_minimum_size = Vector2(440,622)
     paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
     paper.add_theme_stylebox_override("panel",_paper_style())
     outer.add_child(paper)
@@ -109,7 +110,7 @@ func _build() -> void:
     signature_node.modulate.a = 0.15
     signature_node.add_theme_font_size_override("font_size",22)
     sign_col.add_child(signature_node)
-    sign_col.add_child(_label("Президент Республики Велория",10))
+    sign_col.add_child(_label(PRESIDENT_TITLE,10))
     sign_col.add_child(_label(PRESIDENT_NAME,12))
     var building := _building_mark()
     building.custom_minimum_size = Vector2(180,35)
@@ -139,7 +140,7 @@ func _populate() -> void:
     var title := str(document_data.get("title","Без названия"))
     var goal := str(document_data.get("preamble_goal","обеспечение устойчивой работы государственных институтов"))
     get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/DocumentTitle").text = title.to_upper()
-    get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/Preamble").text = "Я, действующий Президент Республики Велория, %s, руководствуясь полномочиями, установленными законодательством Республики Велория, с целью %s, постановляю:" % [str(document_data.get("signer_name",PRESIDENT_NAME)),goal]
+    get_node("CenterContainer/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer/Preamble").text = "Я, действующий %s, %s, руководствуясь полномочиями, установленными законодательством Республики Велория, с целью %s, постановляю:" % [PRESIDENT_TITLE,str(document_data.get("signer_name",PRESIDENT_NAME)),goal]
     var clauses: Array = document_data.get("clauses",[])
     var lines := ""
     for i in range(clauses.size()):
@@ -199,6 +200,9 @@ func _emblem() -> Control:
         c.draw_arc(center,37,0,TAU,64,BORDER,2.0)
         c.draw_string(ThemeDB.fallback_font,center+Vector2(-24,4),"1907",HORIZONTAL_ALIGNMENT_LEFT,48,10,BORDER)
         c.draw_string(ThemeDB.fallback_font,center+Vector2(-25,-14),"♥",HORIZONTAL_ALIGNMENT_LEFT,50,20,BORDER)
+        c.draw_line(center+Vector2(-27,13),center+Vector2(29,-10),BORDER,2.0)
+        c.draw_line(center+Vector2(29,-10),center+Vector2(20,-11),BORDER,2.0)
+        c.draw_line(center+Vector2(29,-10),center+Vector2(26,-1),BORDER,2.0)
     )
     return c
 func _seal() -> Control:
