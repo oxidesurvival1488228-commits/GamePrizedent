@@ -218,7 +218,23 @@ func _button(parent: Control,label: String,pos: Vector2,size: Vector2) -> Button
     button.text = label
     button.position = pos
     button.size = size
-    button.add_theme_font_size_override("font_size",19)
+    button.add_theme_font_size_override("font_size",17)
+    button.add_theme_color_override("font_color",Color(0.82,0.9,0.96))
+    button.add_theme_color_override("font_hover_color",Color(1.0,0.82,0.42))
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color(0.035,0.075,0.11,0.94)
+    normal.border_color = Color(0.18,0.42,0.55)
+    normal.set_border_width_all(2)
+    normal.set_corner_radius_all(7)
+    normal.content_margin_left = 10
+    normal.content_margin_right = 10
+    button.add_theme_stylebox_override("normal",normal)
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color(0.08,0.15,0.2,0.98)
+    hover.border_color = Color(0.85,0.62,0.25)
+    button.add_theme_stylebox_override("hover",hover)
+    button.add_theme_stylebox_override("pressed",hover)
+    button.pressed.connect(_play_ui_click)
     parent.add_child(button)
     return button
 func toggle_map() -> void:
@@ -404,3 +420,8 @@ func apply_decree(title: String,effect: int) -> void:
     current_rating = clampi(current_rating+effect,0,100)
     update_health(100.0,100.0)
     set_objective("Подписан указ: "+title)
+
+func _play_ui_click() -> void:
+    var audio := get_tree().get_first_node_in_group("game_audio")
+    if audio != null and audio.has_method("play_sfx"):
+        audio.play_sfx("ui")
