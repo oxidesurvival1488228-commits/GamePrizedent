@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const MODEL_LOADER := preload("res://scripts/asset_model_loader.gd")
 enum State { PATROL, CHASE, ATTACK, COVER, DEAD }
 enum EnemyType { SHOOTER, RUNNER, HEAVY }
 @export_enum("Стрелок","Бегун","Тяжёлый") var enemy_type := EnemyType.SHOOTER
@@ -55,16 +56,22 @@ func _ready() -> void:
     _build_body()
 
 func _build_body() -> void:
-    var mesh_instance := MeshInstance3D.new()
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.42
-    capsule.height = 1.8
-    mesh_instance.mesh = capsule
-    mesh_instance.position.y = 0.9
-    var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.28, 0.12, 0.1)
-    mesh_instance.material_override = material
-    add_child(mesh_instance)
+    var model := MODEL_LOADER.instantiate_model("characters",["bandit","character","soldier"])
+    if model != null:
+        model.name = "ImportedBanditModel"
+        model.scale = Vector3.ONE * 1.0
+        add_child(model)
+    else:
+        var mesh_instance := MeshInstance3D.new()
+        var capsule := CapsuleMesh.new()
+        capsule.radius = 0.42
+        capsule.height = 1.8
+        mesh_instance.mesh = capsule
+        mesh_instance.position.y = 0.9
+        var material := StandardMaterial3D.new()
+        material.albedo_color = Color(0.28,0.12,0.1)
+        mesh_instance.material_override = material
+        add_child(mesh_instance)
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
     shape.radius = 0.42
@@ -189,13 +196,11 @@ func take_damage(amount: float) -> void:
         remove_from_group("enemies")
         remove_from_group("mission_enemies")
         velocity = Vector3.ZERO
-        var mesh_instance := get_child(0) as MeshInstance3D
-        if mesh_instance:
-            mesh_instance.rotation_degrees.z = 90.0
-            mesh_instance.position.y = 0.35
-            var material := StandardMaterial3D.new()
-            material.albedo_color = Color(0.08, 0.07, 0.07)
-            mesh_instance.material_override = material
+        var visual := get_child(0) as Node3D if get_child_count() > 0 else null
+        if visual:
+            var fall := create_tween()
+            fall.tween_property(visual,"rotation:z",deg_to_rad(90.0),0.25)
+            fall.parallel().tween_property(visual,"position:y",0.35,0.25)
         var collision := get_child(1) as CollisionShape3D
         if collision:
             collision.set_deferred("disabled", true)
