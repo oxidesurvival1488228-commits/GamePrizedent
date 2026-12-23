@@ -32,7 +32,7 @@ func _ready() -> void:
             max_health = 55.0
             move_speed = 2.2
             chase_speed = 3.0
-            attack_range = 15.0
+            attack_range = 8.5
             attack_damage = 7.0
             attack_interval = 1.4
         EnemyType.RUNNER:
