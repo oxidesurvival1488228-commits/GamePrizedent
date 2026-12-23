@@ -1,4 +1,5 @@
 extends CharacterBody3D
+signal gunshot(origin: Vector3)
 
 @export var walk_speed := 5.0
 @export var run_speed := 8.0
@@ -92,6 +93,7 @@ func _process(delta: float) -> void:
         if ammo_in_magazine > 0:
             ammo_in_magazine -= 1
             shot_player.play()
+            gunshot.emit(camera.global_position)
             _fire_weapon()
             if hud != null:
                 hud.update_ammo(ammo_in_magazine,reserve_ammo,magazine_size,"Пистолет")
