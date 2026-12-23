@@ -213,7 +213,7 @@ func _load_game() -> void:
     hud.set_objective("Сохранение загружено. Подойдите к лимузину для посадки.")
 
 func _notification(what: int) -> void:
-    if what == NOTIFICATION_WM_CLOSE_REQUEST and is_instance_valid(player) and is_instance_valid(hud):
+    if (what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED) and is_instance_valid(player) and is_instance_valid(hud):
         _save_game()
 
 func _on_interact(building_title: String) -> void:
