@@ -4,9 +4,11 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const HUD_SCENE := preload("res://scenes/mobile_hud.tscn")
 const BUILDING_SCENE := preload("res://scenes/building.tscn")
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
+const MOTORCADE_SCRIPT := preload("res://scripts/motorcade_manager.gd")
 
 var player: CharacterBody3D
 var hud: CanvasLayer
+var motorcade: Node3D
 
 func _ready() -> void:
     _make_world()
@@ -23,6 +25,7 @@ func _ready() -> void:
     _make_building(Vector3(18, 0, -15), Vector3(9, 7, 10), "Центральная больница")
     _make_street_props()
     _spawn_enemies()
+    _spawn_motorcade()
     hud.set_objective("Доберитесь до здания МВД и проведите первую проверку")
 
 func _make_world() -> void:
@@ -65,11 +68,19 @@ func _make_street_props() -> void:
         add_child(_box("Светильник", Vector3(x, 4.4, z), Vector3(0.8, 0.2, 0.8), Color(0.85, 0.78, 0.55)))
 
 func _spawn_enemies() -> void:
-    for position in [Vector3(-8, 0.1, -3), Vector3(9, 0.1, -7), Vector3(5, 0.1, -25)]:
+    for enemy_position in [Vector3(-8, 0.1, -3), Vector3(9, 0.1, -7), Vector3(5, 0.1, -25)]:
         var enemy := CharacterBody3D.new()
         enemy.set_script(ENEMY_SCRIPT)
-        enemy.position = position
+        enemy.position = enemy_position
         add_child(enemy)
+
+func _spawn_motorcade() -> void:
+    motorcade = Node3D.new()
+    motorcade.name = "PresidentialMotorcade"
+    motorcade.set_script(MOTORCADE_SCRIPT)
+    add_child(motorcade)
+    motorcade.setup(player)
+    hud.set_objective("Президентский кортеж из 8 машин сопровождает вас. Направляйтесь к МВД.")
 
 func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> StaticBody3D:
     var body := StaticBody3D.new()
