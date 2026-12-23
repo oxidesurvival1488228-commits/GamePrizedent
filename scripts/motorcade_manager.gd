@@ -59,6 +59,9 @@ func play_route(world_points: Array[Vector3]) -> void:
     if busy or world_points.is_empty():
         return
     busy = true
+    var audio := get_tree().get_first_node_in_group("game_audio")
+    if audio != null and audio.has_method("set_siren"):
+        audio.set_siren(true)
     var route: Array[Vector3] = [parking_position]
     route.append_array(world_points)
     var spacing := 5.0
@@ -81,6 +84,8 @@ func play_route(world_points: Array[Vector3]) -> void:
             tween.parallel().tween_property(car, "global_rotation:y", atan2(-direction.x, -direction.z), travel_seconds)
         await get_tree().create_timer(travel_seconds).timeout
     busy = false
+    if audio != null and audio.has_method("set_siren"):
+        audio.set_siren(false)
     convoy_ready.emit()
 
 func _build_vehicle(car: Node3D, role: String, index: int) -> void:
