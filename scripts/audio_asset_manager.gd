@@ -11,7 +11,7 @@ func _ready() -> void:
         var path: String = FILES[key]
         if ResourceLoader.exists(path):
             p.stream = load(path)
-            if key in ["rain","ambient"]:
+            if key in ["rain","ambient","siren"]:
                 p.finished.connect(_on_loop_finished.bind(p))
     if players.ambient.stream != null:
         players.ambient.volume_db = -22.0
