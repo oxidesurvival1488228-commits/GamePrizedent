@@ -106,8 +106,7 @@ func _attack(delta: float) -> void:
             target.take_damage(attack_damage)
         if is_instance_valid(npc_profile):
             npc_profile.call("combat_line")
-        if is_instance_valid(npc_profile) and npc_profile.has_method("combat_line"):
-            npc_profile.combat_line()
+
 
 func take_damage(amount: float) -> void:
     if state == State.DEAD:
