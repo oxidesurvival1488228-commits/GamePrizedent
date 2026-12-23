@@ -91,7 +91,7 @@ func _make_building(pos: Vector3,size: Vector3,title: String) -> void:
 func _resolve_map_destination(requested: Vector3):
     if absf(requested.x) > 42.0 or absf(requested.z) > 42.0:
         return null
-    var origin := Vector3(requested.x,100.0,requested.z)
+    var origin := Vector3(requested.x,0.2,requested.z)
     var target := Vector3(requested.x,-10.0,requested.z)
     var query := PhysicsRayQueryParameters3D.create(origin,target)
     query.collision_mask = 1
