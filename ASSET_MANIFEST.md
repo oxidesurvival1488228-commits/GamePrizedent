@@ -1,28 +1,34 @@
 # CC0 asset manifest — IRON MANDATE
 
-Бинарные файлы в Git не добавлены: скачайте архивы вручную, проверьте LICENSE.txt и положите выбранные файлы в указанные каталоги.
+## Как импортировать
+1. Скачайте ZIP по ссылкам ниже, проверьте лицензию в архиве.
+2. Распакуйте OGG в assets/audio/; GLB/GLTF/TS​​CN — в соответствующую папку assets/models/.
+3. Для моделей предпочтителен .glb/.gltf или сцена Godot .tscn. FBX/OBJ/Blend при необходимости откройте в Blender и экспортируйте в glTF Binary (.glb).
+4. После копирования файлов откройте проект в Godot и дождитесь импорта. Запуск проекта с отсутствующими файлами использует процедурные заглушки.
 
-## Звуки
-- Kenney RPG Audio (CC0 1.0): https://kenney.nl/assets/rpg-audio
-  - Audio/footstep00.ogg → assets/audio/footstep00.ogg (ходьба)
-  - Audio/footstep06.ogg → assets/audio/footstep06.ogg (бег)
-  - Audio/metalClick.ogg → assets/audio/metalClick.ogg (перезарядка)
-  - Audio/bookPlace1.ogg → assets/audio/bookPlace1.ogg (печать/подписание)
-  - Audio/doorOpen1.ogg → assets/audio/doorOpen1.ogg (дверь)
-- Kenney Interface Sounds (CC0): https://kenney.nl/assets/interface-sounds
-  - любой короткий click OGG → assets/audio/ui_click.ogg
-- Отдельные записи TODO, не подменять неподходящими звуками: gunshot.ogg (выстрел), siren.ogg (сирена), rain_loop.ogg (дождь), city_ambient.ogg (эмбиент). Искать на Freesound с фильтром лицензии CC0 1.0 и скачивать оригинал.
-- Все назначенные AudioStreamPlayer пути централизованы в scripts/audio_asset_manager.gd.
+## Звуки — Kenney, CC0 1.0
+- RPG Audio — https://kenney.nl/assets/rpg-audio
+- Прямой ZIP: https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip
+- Interface Sounds — https://kenney.nl/assets/interface-sounds
+- Прямой ZIP: https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip
+- Из RPG Audio подберите оригинальные OGG; подходящие файлы (footstep00.ogg, footstep06.ogg, metalClick.ogg, bookPlace1.ogg, doorOpen1.ogg) скопируйте в assets/audio/.
+- footstep00.ogg — ходьба; footstep06.ogg — бег; metalClick.ogg — перезарядка; bookPlace1.ogg — печать; doorOpen1.ogg — дверь.
+- gunshot.ogg, siren.ogg, rain_loop.ogg и city_ambient.ogg — отдельные CC0-записи пока не выбраны; не переименовывайте неподходящий звук вместо них.
+- ui_click.ogg — короткий клик из Interface Sounds.
+- Freesound CC0 search: https://freesound.org/search/?q=rain&f=license:%22Creative+Commons+0%22 — проверить лицензию каждого конкретного файла.
 
-## 3D-модели
-- Quaternius Cars Pack (CC0): https://quaternius.com/packs/cars.html — FBX/OBJ/Blend, положить импортированные модели в assets/models/vehicles/. Пока машины процедурные, подключение модели TODO.
-- Kenney City Kit Roads (CC0): https://kenney-assets.itch.io/city-kit-roads — 65+ моделей, ZIP 2.3 MB; распаковать в assets/models/city/. Пока не подключён.
-- Kenney Blocky Characters (CC0): https://kenney.nl/assets/blocky-characters — персонажи для NPC, положить в assets/models/characters/. Пока не подключены.
-- Здания: TODO, выбрать CC0 городской набор с модульными фасадами, assets/models/buildings/.
-- Оружие: TODO, Kenney Blaster Kit https://kenney.nl/assets/blaster-kit (стилизованная модель, не реалистичный пистолет), assets/models/weapons/.
-- Mixamo не маркируется здесь как CC0: бесплатность/royalty-free не равна CC0; применять только после отдельной проверки условий.
+## 3D-модели — CC0
+- Quaternius Cars Pack: https://quaternius.com/packs/cars.html — CC0, FBX/OBJ/Blend. Альтернативная страница: https://quaternius.itch.io/lowpoly-cars. Экспортировать выбранные машины в GLB и положить в assets/models/vehicles/.
+- Kenney Blocky Characters: https://kenney.nl/assets/blocky-characters — CC0, модели персонажей. Экспортировать GLB в assets/models/characters/.
+- Kenney City Kit Roads: https://kenney-assets.itch.io/city-kit-roads — CC0; экспортировать GLB в assets/models/city/.
+- Kenney Blaster Kit: https://kenney.nl/assets/blaster-kit — CC0, стилизованное оружие; GLB в assets/models/weapons/.
+- Здания: конкретный проверенный CC0-набор пока не выбран; фасады остаются процедурными.
 
-## PBR текстуры
-- Poly Haven Asphalt 01 (CC0): https://polyhaven.com/a/asphalt_01 → скачать только 1K diffuse JPG в assets/textures/asphalt_01_diffuse.jpg.
-- Poly Haven Concrete Pavement (CC0): https://polyhaven.com/a/concrete_pavement → скачать только 1K diffuse JPG в assets/textures/concrete_pavement_diffuse.jpg.
-- Не использовать 8K ZIP в мобильной сборке; normal/roughness maps можно добавить позже после проверки памяти.
+## PBR
+- Poly Haven Asphalt 01: https://polyhaven.com/a/asphalt_01 — CC0. Скачать 1K diffuse JPG в assets/textures/asphalt_01_diffuse.jpg.
+- Poly Haven Concrete Pavement: https://polyhaven.com/a/concrete_pavement — CC0. Скачать 1K diffuse JPG в assets/textures/concrete_pavement_diffuse.jpg.
+- Не брать 8K на мобильный проект. Normal/roughness maps подключать после проверки памяти.
+
+## Runtime model loader
+scripts/asset_model_loader.gd загружает первый подходящий .glb, .gltf или .tscn из папки. Если имя файла содержит подсказку роли (limo, police, hospital, bandit, bodyguard), загрузчик предпочитает его. Если подходящей сцены нет, используется процедурная модель.
+Файлы-модели должны иметь корректный масштаб, ориентацию (вперёд по -Z) и корневой Node3D. Текущая версия выбирает первый совпавший файл в категории; для разных машин и ролей лучше класть отдельные сцены с характерными именами.
