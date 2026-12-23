@@ -595,6 +595,9 @@ func _finish_operation(success: bool) -> void:
     nearest_mission_enemy = null
     var reward := 18 if success else -12
     hud.current_rating = clampi(hud.current_rating+reward,0,100)
+    if is_instance_valid(phone):
+        phone.add_news("Рейтинг Президента: "+str(hud.current_rating)+"/100 ("+("%+d" % reward)+").")
+        phone.add_message("Итог операции: "+("успех" if success else "провал")+". Текущий рейтинг — "+str(hud.current_rating)+".")
     hud.update_health(player.health,player.max_health)
     hud.show_operation_report(success,_operation_name(),reward)
     _save_game()
