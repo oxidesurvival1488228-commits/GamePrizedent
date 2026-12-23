@@ -280,11 +280,17 @@ func _spawn_personal_car() -> void:
     personal_car.name = "PresidentialPersonalCar"
     personal_car.position = Vector3(7,0.1,26)
     add_child(personal_car)
-    personal_car.add_child(_visual_box(Vector3(2.0,0.65,4.0),Vector3(0,0.72,0),Color(0.12,0.28,0.42)))
-    personal_car.add_child(_visual_box(Vector3(1.7,0.35,1.8),Vector3(0,1.18,-0.15),Color(0.08,0.14,0.19)))
-    for x in [-0.95,0.95]:
-        for z in [-1.25,1.25]:
-            personal_car.add_child(_visual_box(Vector3(0.22,0.48,0.65),Vector3(x,0.48,z),Color(0.025,0.025,0.03)))
+    var imported_car := MODEL_LOADER.instantiate_model("vehicles",["sports","sedan","car"])
+    if imported_car != null:
+        imported_car.name = "ImportedPersonalCar"
+        imported_car.scale = Vector3.ONE * 0.9
+        personal_car.add_child(imported_car)
+    else:
+        personal_car.add_child(_visual_box(Vector3(2.0,0.65,4.0),Vector3(0,0.72,0),Color(0.12,0.28,0.42)))
+        personal_car.add_child(_visual_box(Vector3(1.7,0.35,1.8),Vector3(0,1.18,-0.15),Color(0.08,0.14,0.19)))
+        for x in [-0.95,0.95]:
+            for z in [-1.25,1.25]:
+                personal_car.add_child(_visual_box(Vector3(0.22,0.48,0.65),Vector3(x,0.48,z),Color(0.025,0.025,0.03)))
     var label := Label3D.new()
     label.text = "ЛИЧНЫЙ АВТОМОБИЛЬ"
     label.position = Vector3(0,2.0,0)
