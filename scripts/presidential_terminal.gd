@@ -2,6 +2,8 @@ extends CanvasLayer
 signal decree_signed(decree: Dictionary)
 signal terminal_closed
 const CATALOG = preload("res://scripts/decree_catalog.gd")
+const DOCUMENT_DATA = preload("res://scripts/decree_document_data.gd")
+const DOCUMENT_SCENE = preload("res://scenes/decree_document_ui.tscn")
 var rating := 55
 var city_order := 50
 var organization_reputation: Dictionary = {"МВД":50,"ФСБ":50,"СК":50,"Больница":50,"Администрация":50}
@@ -14,6 +16,7 @@ var detail: RichTextLabel
 var status: Label
 var list_box: VBoxContainer
 var journal_mode := false
+var document_instance: Control
 func _ready() -> void:
     layer = 30
     _build()
@@ -128,13 +131,17 @@ func _set_category(value: String) -> void:
     _refresh()
 func _select(value: Dictionary) -> void:
     selected = value
-    detail.text = "[b]%s[/b]\nКатегория: %s\n\n%s\n\nЭффект рейтинга: %+d\nПорядок в городе: %+d\nОрганизация: %s (%+d к репутации)\nУсловия / срок: %s" % [value.name,value.category,value.description,value.rating,value.order,value.org,value.reputation,value.time]
-func _sign_selected() -> void:
+    var data: Dictionary = DOCUMENT_DATA.make_document(value,decree_log.size()+1)
+    document_instance = DOCUMENT_SCENE.instantiate()
+    add_child(document_instance)
+    document_instance.setup(data)
+    document_instance.signed.connect(_on_document_signed)
+    document_instance.closed.connect(_on_document_closed)
+func _on_document_signed(data: Dictionary) -> void:
     if selected.is_empty():
         return
     var d: Dictionary = selected.duplicate(true)
     if d.id == "emergency" and "emergency" in active_decrees:
-        detail.text = "ЧП уже действует. Используйте отмену режима в разделе «Активные указы»."
         return
     rating = clampi(rating + int(d.rating),0,100)
     city_order = clampi(city_order + int(d.order),0,100)
@@ -142,8 +149,10 @@ func _sign_selected() -> void:
     active_decrees.append(str(d.id))
     decree_log.append("%02d. %s — подписан" % [decree_log.size()+1,d.name])
     decree_signed.emit(d)
-    detail.text = "УКАЗ ПОДПИСАН\n%s\n\nИзменения применены к показателям города." % d.name
+    status.text = "Указ подписан: "+str(data.get("title",d.name))
     _refresh()
+func _on_document_closed() -> void:
+    document_instance = null
 func _navigate(page: String) -> void:
     if page == "Указы":
         category = "Все"
