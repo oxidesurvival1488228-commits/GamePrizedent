@@ -1,6 +1,7 @@
 extends Node3D
 @export var npc_name := "Илья Соколов"
 @export var role := "Прохожий"
+@export var show_body := true
 var lines: Dictionary = {}
 var speech_label: Label3D
 var name_label: Label3D
@@ -46,16 +47,17 @@ const LINES := {
 }
 func _ready() -> void:
     lines = LINES.get(role,LINES["Прохожий"])
-    var mesh_instance := MeshInstance3D.new()
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.34
-    capsule.height = 1.65
-    mesh_instance.mesh = capsule
-    mesh_instance.position.y = 0.83
-    var material := StandardMaterial3D.new()
-    material.albedo_color = _role_color()
-    mesh_instance.material_override = material
-    add_child(mesh_instance)
+    if show_body:
+        var mesh_instance := MeshInstance3D.new()
+        var capsule := CapsuleMesh.new()
+        capsule.radius = 0.34
+        capsule.height = 1.65
+        mesh_instance.mesh = capsule
+        mesh_instance.position.y = 0.83
+        var material := StandardMaterial3D.new()
+        material.albedo_color = _role_color()
+        mesh_instance.material_override = material
+        add_child(mesh_instance)
     name_label = Label3D.new()
     name_label.text = npc_name+" • "+role
     name_label.position.y = 2.0
