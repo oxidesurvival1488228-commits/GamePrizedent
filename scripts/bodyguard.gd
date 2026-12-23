@@ -1,4 +1,4 @@
-extends Node3D
+extends CharacterBody3D
 
 @export var follow_index := 0
 @export var follow_speed := 4.2
