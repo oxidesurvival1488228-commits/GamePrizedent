@@ -4,9 +4,9 @@ const HUD_SCENE := preload("res://scenes/mobile_hud.tscn")
 const BUILDING_SCENE := preload("res://scenes/building.tscn")
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const MOTORCADE_SCRIPT := preload("res://scripts/motorcade_manager.gd")
-var player: CharacterBody3D
-var hud: CanvasLayer
-var motorcade: Node3D
+var player
+var hud
+var motorcade
 var cinematic_camera: Camera3D
 var current_location := "government"
 var cutscene_running := false
@@ -37,7 +37,8 @@ func _ready() -> void:
     _spawn_motorcade()
     _spawn_cinematic_camera()
     _load_game()
-    hud.set_objective("Вы на парковке правительства. Откройте миникарту для выезда.")
+    if not FileAccess.file_exists(save_path):
+        hud.set_objective("Вы на парковке правительства. Подойдите к лимузину и сядьте.")
 func _process(delta: float) -> void:
     if not cutscene_running:
         save_clock += delta
@@ -219,3 +220,4 @@ func _on_interact(building_title: String) -> void:
     hud.open_inspection(building_title)
 func _on_decree_selected(decree_name: String,effect: int) -> void:
     hud.apply_decree(decree_name,effect)
+    _save_game()
