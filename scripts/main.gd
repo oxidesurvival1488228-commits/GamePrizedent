@@ -21,7 +21,7 @@ var terminal_open := false
 var terminal_instance
 var government_desk: Node3D
 var terminal_camera: Camera3D
-var nearest_npc: Node3D
+var nearest_npc
 var npc_interaction_active := false
 func _ready() -> void:
     _make_world()
@@ -147,12 +147,12 @@ func _spawn_enemies() -> void:
         add_child(enemy)
         var profile := Node3D.new()
         profile.set_script(NPC_SCRIPT)
-        profile.npc_name = ["Денис Кравцов","Павел Орлов","Роман Седых"][get_child_count()%3]
-        profile.role = "Бандит"
-        profile.show_body = false
+        profile.set("npc_name",["Денис Кравцов","Павел Орлов","Роман Седых"][get_child_count()%3])
+        profile.set("role","Бандит")
+        profile.set("show_body",false)
         profile.add_to_group("dialogue_npcs")
         enemy.add_child(profile)
-        enemy.npc_profile = profile
+        enemy.set("npc_profile",profile)
 func _spawn_dialogue_npcs() -> void:
     var entries := [
         {"name":"Сергей Климов","role":"ППС","position":Vector3(4,0,-10)},
@@ -163,8 +163,8 @@ func _spawn_dialogue_npcs() -> void:
     for entry in entries:
         var actor := Node3D.new()
         actor.set_script(NPC_SCRIPT)
-        actor.npc_name = entry.name
-        actor.role = entry.role
+        actor.set("npc_name",entry.name)
+        actor.set("role",entry.role)
         actor.position = entry.position
         add_child(actor)
 
@@ -179,7 +179,7 @@ func _update_nearest_npc() -> void:
             best = distance
             nearest_npc = candidate
     if is_instance_valid(nearest_npc):
-        hud.show_interact("NPC: "+nearest_npc.npc_name+" — "+nearest_npc.role)
+        hud.show_interact("NPC: "+str(nearest_npc.get("npc_name"))+" — "+str(nearest_npc.get("role")) )
         npc_interaction_active = true
     elif npc_interaction_active:
         hud.hide_interact()
@@ -352,7 +352,7 @@ func _on_terminal_closed() -> void:
 
 func _on_interact(building_title: String) -> void:
     if is_instance_valid(nearest_npc):
-        hud.set_objective(nearest_npc.interact())
+        hud.set_objective(str(nearest_npc.call("interact")))
         return
     hud.open_inspection(building_title)
 func _on_decree_selected(decree_name: String,effect: int) -> void:
