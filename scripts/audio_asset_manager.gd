@@ -1,5 +1,5 @@
 extends Node
-const FILES := {"step_walk":"res://assets/audio/footstep00.ogg","step_run":"res://assets/audio/footstep06.ogg","gunshot":"res://assets/audio/gunshot.ogg","reload":"res://assets/audio/metalClick.ogg","siren":"res://assets/audio/siren.ogg","rain":"res://assets/audio/rain_loop.ogg","ambient":"res://assets/audio/city_ambient.ogg","ui":"res://assets/audio/ui_click.ogg","stamp":"res://assets/audio/bookPlace1.ogg","door":"res://assets/audio/doorOpen1.ogg"}
+const FILES := {"step_walk":"res://assets/audio/footstep00.ogg","step_run":"res://assets/audio/footstep06.ogg","gunshot":"res://assets/audio/gunshot.ogg","reload":"res://assets/audio/metalClick.ogg","siren":"res://assets/audio/siren.ogg","rain":"res://assets/audio/rain_loop.ogg","ambient":"res://assets/audio/city_ambient.ogg","ui":"res://assets/audio/click_001.ogg","stamp":"res://assets/audio/bookPlace1.ogg","door":"res://assets/audio/doorOpen_1.ogg"}
 var players: Dictionary = {}
 func _ready() -> void:
     add_to_group("game_audio")
