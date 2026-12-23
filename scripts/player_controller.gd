@@ -108,8 +108,10 @@ func _fire_weapon() -> void:
     var hit: Object = result.get("collider")
     if hit != null and hit.has_method("take_damage"):
         hit.take_damage(weapon_damage)
-    elif hit is Area3D and hit.get_parent() != null and hit.get_parent().has_method("take_damage"):
-        hit.get_parent().take_damage(weapon_damage)
+    elif hit is Area3D:
+        var npc_parent := (hit as Area3D).get_parent()
+        if npc_parent != null and npc_parent.has_method("take_damage"):
+            npc_parent.take_damage(weapon_damage)
 
 func take_damage(amount: float) -> void:
     if health <= 0.0:
