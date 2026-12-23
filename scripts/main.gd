@@ -410,6 +410,8 @@ func _on_vehicle_interact() -> void:
 func _save_game() -> void:
     var config := ConfigFile.new()
     var saved_position: Vector3 = motorcade.limo.global_position if is_in_limo else player.global_position
+    if is_instance_valid(interior_system) and str(interior_system.get("active_room")) != "":
+        saved_position = interior_system.get("saved_position")
     config.set_value("player","position",saved_position)
     config.set_value("game","rating",hud.current_rating)
     config.set_value("game","location",current_location)
