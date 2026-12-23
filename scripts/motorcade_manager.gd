@@ -72,6 +72,8 @@ func play_route(world_points: Array[Vector3]) -> void:
             var car := vehicles[i]
             var offset := direction * spacing * float(i)
             var target_position := destination - offset
+            if car == limo:
+                target_position = destination
             target_position.y = 0.0
             var tween := create_tween()
             tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
