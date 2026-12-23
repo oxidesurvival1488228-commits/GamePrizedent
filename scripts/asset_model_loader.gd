@@ -12,11 +12,11 @@ const ROOTS := {
 # Add exact resource paths here when assets are imported. Explicit paths remain
 # discoverable in exported Android PCK files, where directory listing is limited.
 const MODEL_FILES := {
-    "vehicles": [],
-    "characters": [],
-    "buildings": [],
-    "weapons": [],
-    "city": []
+    "vehicles": ["res://assets/models/vehicles/limo.tscn", "res://assets/models/vehicles/police_sedan.tscn", "res://assets/models/vehicles/suv.tscn", "res://assets/models/vehicles/sedan.tscn", "res://assets/models/vehicles/ambulance.tscn", "res://assets/models/vehicles/press_van.tscn"],
+    "characters": ["res://assets/models/characters/bandit.tscn", "res://assets/models/characters/bodyguard.tscn", "res://assets/models/characters/police_officer.tscn", "res://assets/models/characters/civilian.tscn"],
+    "buildings": ["res://assets/models/buildings/hospital.tscn", "res://assets/models/buildings/police_station.tscn", "res://assets/models/buildings/office.tscn", "res://assets/models/buildings/committee.tscn"],
+    "weapons": ["res://assets/models/weapons/service_pistol.tscn"],
+    "city": ["res://assets/models/city/road_barrier.tscn", "res://assets/models/city/street_lamp.tscn"]
 }
 
 const MODEL_EXTENSIONS := [".glb", ".gltf", ".tscn"]
