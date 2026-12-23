@@ -31,10 +31,8 @@ func _ready() -> void:
     health = max_health
     ammo_in_magazine = magazine_size
     _ensure_input_actions()
-    step_player = AudioStreamPlayer.new()
-    shot_player = AudioStreamPlayer.new()
-    add_child(step_player)
-    add_child(shot_player)
+    step_player = null
+    shot_player = null
     if not OS.has_feature("android"):
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -92,7 +90,7 @@ func _process(delta: float) -> void:
         fire_clock = fire_interval
         if ammo_in_magazine > 0:
             ammo_in_magazine -= 1
-            shot_player.play()
+            _play_audio("gunshot")
             gunshot.emit(camera.global_position)
             _fire_weapon()
             if hud != null:
@@ -118,8 +116,8 @@ func _physics_process(delta: float) -> void:
     if input_vector.length() > 0.12 and is_on_floor():
         step_clock -= delta
         if step_clock <= 0.0:
-            step_player.play()
-            step_clock = 0.42 if speed == run_speed else 0.58
+            _play_audio("step_run" if speed >= run_speed else "step_walk")
+            step_clock = 0.42 if speed >= run_speed else 0.58
     else:
         step_clock = 0.0
 
@@ -128,6 +126,7 @@ func reload_weapon() -> void:
         return
     is_reloading = true
     reload_clock = reload_seconds
+    _play_audio("reload")
     if hud != null:
         hud.set_objective("Перезарядка…")
 
@@ -174,3 +173,8 @@ func _rotate_view(delta: Vector2) -> void:
     rotate_y(-delta.x * mouse_sensitivity)
     head.rotate_x(-delta.y * mouse_sensitivity)
     head.rotation.x = clamp(head.rotation.x, deg_to_rad(-80), deg_to_rad(80))
+
+func _play_audio(key: String) -> void:
+    var audio := get_tree().get_first_node_in_group("game_audio")
+    if audio != null and audio.has_method("play_sfx"):
+        audio.play_sfx(key)
