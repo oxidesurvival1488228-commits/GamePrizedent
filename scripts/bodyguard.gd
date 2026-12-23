@@ -17,6 +17,7 @@ func _ready() -> void:
         model.name = "ImportedBodyguardModel"
         model.scale = Vector3.ONE * 0.95
         add_child(model)
+        MODEL_LOADER.play_first_animation(model)
     else:
         var body := MeshInstance3D.new()
         var capsule := CapsuleMesh.new()
