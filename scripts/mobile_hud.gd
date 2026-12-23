@@ -6,6 +6,9 @@ signal decree_selected(decree_name: String, effect: int)
 signal destination_selected(destination_id: String, world_position: Vector3)
 signal vehicle_interact_pressed
 signal desk_pressed
+signal personal_vehicle_interact_pressed
+signal identity_present_pressed
+signal identity_card_pressed
 var is_running := false
 var nearby_building := ""
 var current_rating := 55
@@ -22,6 +25,9 @@ var map_canvas: Control
 var free_marker: Label
 var vehicle_button: Button
 var desk_button: Button
+var personal_vehicle_button: Button
+var identity_present_button: Button
+var identity_card_panel: PanelContainer
 var map_open := false
 var points := [
  {"id":"mvd","title":"МВД","pos":Vector3(0,0,-13),"screen":Vector2(270,115)},
@@ -52,6 +58,11 @@ func _build_ui() -> void:
     map_button.custom_minimum_size = Vector2(155,44)
     map_button.pressed.connect(toggle_map)
     top.add_child(map_button)
+    var identity_card := Button.new()
+    identity_card.text = "УДОСТОВЕРЕНИЕ"
+    identity_card.custom_minimum_size = Vector2(180,44)
+    identity_card.pressed.connect(func(): identity_card_pressed.emit())
+    top.add_child(identity_card)
     objective_label = Label.new()
     objective_label.position = Vector2(18,66)
     objective_label.add_theme_font_size_override("font_size",18)
@@ -75,6 +86,12 @@ func _build_ui() -> void:
     desk_button = _button(root,"СЕСТЬ ЗА СТОЛ",Vector2(850,350),Vector2(250,58))
     desk_button.visible = false
     desk_button.pressed.connect(func(): desk_pressed.emit())
+    personal_vehicle_button = _button(root,"ЛИЧНЫЙ АВТОМОБИЛЬ",Vector2(850,275),Vector2(250,58))
+    personal_vehicle_button.visible = false
+    personal_vehicle_button.pressed.connect(func(): personal_vehicle_interact_pressed.emit())
+    identity_present_button = _button(root,"ПОКАЗАТЬ УДОСТОВЕРЕНИЕ",Vector2(850,200),Vector2(270,58))
+    identity_present_button.visible = false
+    identity_present_button.pressed.connect(func(): identity_present_pressed.emit())
     var decree := _button(root,"УКАЗЫ",Vector2(1090,480),Vector2(150,58))
     decree.pressed.connect(func(): open_inspection("Президентская канцелярия"))
     panel = PanelContainer.new()
@@ -157,6 +174,10 @@ func _on_map_input(event: InputEvent) -> void:
     destination_selected.emit("custom",Vector3(world_x,0,world_z))
     close_map()
 
+func show_personal_vehicle_interact(show: bool, inside: bool = false) -> void:
+    personal_vehicle_button.visible = show
+    personal_vehicle_button.text = "ВЫЙТИ ИЗ ЛИЧНОГО АВТО" if inside else "СЕСТЬ В ЛИЧНОЕ АВТО"
+
 func show_desk_interact(show: bool) -> void:
     desk_button.visible = show
 
@@ -213,10 +234,44 @@ func update_health(value: float,maximum: float) -> void:
     status_label.text = "ЗДОРОВЬЕ: "+str(roundi(value))+"/"+str(roundi(maximum))+"    РЕЙТИНГ: "+str(current_rating)
 func show_interact(title: String) -> void:
     nearby_building = title
+    interact_button.text = "ОБЩАТЬСЯ: "+title
     interact_button.visible = true
+    identity_present_button.visible = true
 func hide_interact() -> void:
     nearby_building = ""
     interact_button.visible = false
+    identity_present_button.visible = false
+
+func show_identity_card() -> void:
+    if is_instance_valid(identity_card_panel):
+        identity_card_panel.queue_free()
+    identity_card_panel = PanelContainer.new()
+    identity_card_panel.set_anchors_preset(Control.PRESET_CENTER)
+    identity_card_panel.position = Vector2(-210,-150)
+    identity_card_panel.size = Vector2(420,300)
+    identity_card_panel.z_index = 80
+    add_child(identity_card_panel)
+    var card := VBoxContainer.new()
+    identity_card_panel.add_child(card)
+    var heading := Label.new()
+    heading.text = "РЕСПУБЛИКА ВЕЛОРИЯ"
+    heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    heading.add_theme_font_size_override("font_size",24)
+    card.add_child(heading)
+    var subtitle := Label.new()
+    subtitle.text = "УДОСТОВЕРЕНИЕ ЛИЧНОСТИ • ПРЕЗИДЕНТ"
+    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    card.add_child(subtitle)
+    card.add_child(HSeparator.new())
+    for line in ["Фамилия, имя: Алексей Воронцов","Должность: Президент Республики Велория","Страна: Республика Велория","Номер: VL-PRES-0001","Статус: Действительно"]:
+        var row := Label.new()
+        row.text = line
+        row.add_theme_font_size_override("font_size",18)
+        card.add_child(row)
+    var close := Button.new()
+    close.text = "ЗАКРЫТЬ УДОСТОВЕРЕНИЕ"
+    close.pressed.connect(func(): identity_card_panel.queue_free(); identity_card_panel = null)
+    card.add_child(close)
 func open_inspection(title: String) -> void:
     panel.visible = true
     for child in panel.get_children():
