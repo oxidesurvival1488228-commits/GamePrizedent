@@ -123,14 +123,17 @@ func _build() -> void:
     outer.add_child(controls)
     var sign_button := Button.new()
     sign_button.text = "ПОДПИСАТЬ"
+    sign_button.pressed.connect(_play_ui_click)
     sign_button.pressed.connect(_sign)
     controls.add_child(sign_button)
     var stamp_button := Button.new()
     stamp_button.text = "ПОСТАВИТЬ ПЕЧАТЬ"
+    stamp_button.pressed.connect(_play_ui_click)
     stamp_button.pressed.connect(_stamp)
     controls.add_child(stamp_button)
     var close_button := Button.new()
     close_button.text = "ЗАКРЫТЬ"
+    close_button.pressed.connect(_play_ui_click)
     close_button.pressed.connect(func(): closed.emit(); queue_free())
     controls.add_child(close_button)
 func _populate() -> void:
@@ -230,3 +233,8 @@ func _building_mark() -> Control:
             c.draw_rect(Rect2(Vector2(w*0.31+i*w*0.09,14),Vector2(4,17)),Color(0.94,0.91,0.84))
     )
     return c
+
+func _play_ui_click() -> void:
+    var audio := get_tree().get_first_node_in_group("game_audio")
+    if audio != null and audio.has_method("play_sfx"):
+        audio.call("play_sfx","ui")
