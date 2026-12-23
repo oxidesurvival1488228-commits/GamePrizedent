@@ -1,6 +1,8 @@
 extends CharacterBody3D
 signal gunshot(origin: Vector3)
 
+const MODEL_LOADER := preload("res://scripts/asset_model_loader.gd")
+
 @export var walk_speed := 5.0
 @export var run_speed := 8.0
 @export var mouse_sensitivity := 0.0025
@@ -185,10 +187,17 @@ func _play_audio(key: String) -> void:
 
 func _build_weapon_view() -> void:
     weapon_view = Node3D.new()
-    weapon_view.name = "TemporaryPistolView"
+    weapon_view.name = "ServicePistolView"
     weapon_view.position = Vector3(0.28,-0.25,-0.48)
     weapon_view.rotation_degrees = Vector3(-4,4,0)
     camera.add_child(weapon_view)
+
+    var imported := MODEL_LOADER.instantiate_model("weapons", ["service_pistol"])
+    if imported != null:
+        imported.scale = Vector3.ONE * 0.72
+        weapon_view.add_child(imported)
+        return
+
     var receiver := MeshInstance3D.new()
     var body := BoxMesh.new()
     body.size = Vector3(0.12,0.12,0.34)
