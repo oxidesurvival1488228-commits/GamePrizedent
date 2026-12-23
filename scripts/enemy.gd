@@ -104,6 +104,8 @@ func _attack(delta: float) -> void:
         attack_clock = attack_interval
         if target.has_method("take_damage"):
             target.take_damage(attack_damage)
+        if is_instance_valid(npc_profile):
+            npc_profile.call("combat_line")
         if is_instance_valid(npc_profile) and npc_profile.has_method("combat_line"):
             npc_profile.combat_line()
 
