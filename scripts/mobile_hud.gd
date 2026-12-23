@@ -9,6 +9,10 @@ signal desk_pressed
 signal personal_vehicle_interact_pressed
 signal identity_present_pressed
 signal identity_card_pressed
+signal reload_pressed
+signal operation_selected(operation_id: String)
+signal restart_pressed
+signal operation_report_closed
 var is_running := false
 var nearby_building := ""
 var current_rating := 55
@@ -28,6 +32,9 @@ var desk_button: Button
 var personal_vehicle_button: Button
 var identity_present_button: Button
 var identity_card_panel: PanelContainer
+var ammo_label: Label
+var death_panel: Control
+var operations_panel: PanelContainer
 var map_open := false
 var points := [
  {"id":"mvd","title":"МВД","pos":Vector3(0,0,-13),"screen":Vector2(270,115)},
@@ -53,6 +60,10 @@ func _build_ui() -> void:
     status_label.text = "ЗДОРОВЬЕ: 100    РЕЙТИНГ: 55"
     status_label.add_theme_font_size_override("font_size",22)
     top.add_child(status_label)
+    ammo_label = Label.new()
+    ammo_label.text = "ПАТРОНЫ: 12/12 +60 | Пистолет"
+    ammo_label.add_theme_font_size_override("font_size",19)
+    top.add_child(ammo_label)
     var map_button := Button.new()
     map_button.text = "МИНИКАРТА"
     map_button.custom_minimum_size = Vector2(155,44)
@@ -92,6 +103,10 @@ func _build_ui() -> void:
     identity_present_button = _button(root,"ПОКАЗАТЬ УДОСТОВЕРЕНИЕ",Vector2(850,200),Vector2(270,58))
     identity_present_button.visible = false
     identity_present_button.pressed.connect(func(): identity_present_pressed.emit())
+    var reload := _button(root,"ПЕРЕЗАРЯДКА",Vector2(1070,400),Vector2(170,58))
+    reload.pressed.connect(func(): reload_pressed.emit())
+    var operation := _button(root,"СПЕЦОПЕРАЦИИ",Vector2(1070,330),Vector2(180,58))
+    operation.pressed.connect(open_operations)
     var decree := _button(root,"УКАЗЫ",Vector2(1090,480),Vector2(150,58))
     decree.pressed.connect(func(): open_inspection("Президентская канцелярия"))
     panel = PanelContainer.new()
@@ -232,6 +247,83 @@ func set_objective(value: String) -> void:
     objective_label.text = "Цель: "+value
 func update_health(value: float,maximum: float) -> void:
     status_label.text = "ЗДОРОВЬЕ: "+str(roundi(value))+"/"+str(roundi(maximum))+"    РЕЙТИНГ: "+str(current_rating)
+
+func update_ammo(loaded: int,reserve: int,capacity: int,weapon: String) -> void:
+    ammo_label.text = "ПАТРОНЫ: %d/%d +%d | %s" % [loaded,capacity,reserve,weapon]
+
+func open_operations() -> void:
+    if is_instance_valid(operations_panel):
+        operations_panel.queue_free()
+    operations_panel = PanelContainer.new()
+    operations_panel.set_anchors_preset(Control.PRESET_CENTER)
+    operations_panel.position = Vector2(-260,-180)
+    operations_panel.size = Vector2(520,360)
+    operations_panel.z_index = 70
+    add_child(operations_panel)
+    var box := VBoxContainer.new()
+    operations_panel.add_child(box)
+    var heading := Label.new()
+    heading.text = "ЦЕНТР СПЕЦИАЛЬНЫХ ОПЕРАЦИЙ"
+    box.add_child(heading)
+    var entries := [{"id":"clearance","title":"Зачистка точки","desc":"Уничтожить всех вооружённых противников."},{"id":"hostages","title":"Освобождение заложников","desc":"Уничтожить бандитов, не задев гражданских."},{"id":"arrest","title":"Задержание","desc":"Найти цель и задержать её рядом, не убивая."}]
+    for entry in entries:
+        var b := Button.new()
+        b.text = str(entry.title)+" — "+str(entry.desc)
+        b.custom_minimum_size.y = 54
+        b.pressed.connect(func(): operation_selected.emit(str(entry.id)); operations_panel.queue_free())
+        box.add_child(b)
+    var close := Button.new()
+    close.text = "ЗАКРЫТЬ"
+    close.pressed.connect(func(): operations_panel.queue_free())
+    box.add_child(close)
+
+func show_death_screen() -> void:
+    if is_instance_valid(death_panel):
+        return
+    death_panel = Control.new()
+    death_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    death_panel.z_index = 100
+    add_child(death_panel)
+    var shade := ColorRect.new()
+    shade.color = Color(0,0,0,0.88)
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    death_panel.add_child(shade)
+    var box := VBoxContainer.new()
+    box.set_anchors_preset(Control.PRESET_CENTER)
+    box.position = Vector2(-180,-90)
+    box.size = Vector2(360,180)
+    death_panel.add_child(box)
+    var title := Label.new()
+    title.text = "ВЫ ПОГИБЛИ"
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size",34)
+    box.add_child(title)
+    var restart := Button.new()
+    restart.text = "ПЕРЕЗАПУСТИТЬ"
+    restart.custom_minimum_size.y = 64
+    restart.pressed.connect(func(): restart_pressed.emit())
+    box.add_child(restart)
+
+func show_operation_report(success: bool,operation_name: String,reward: int) -> void:
+    var report := PanelContainer.new()
+    report.set_anchors_preset(Control.PRESET_CENTER)
+    report.position = Vector2(-240,-130)
+    report.size = Vector2(480,260)
+    report.z_index = 85
+    add_child(report)
+    var box := VBoxContainer.new()
+    report.add_child(box)
+    var title := Label.new()
+    title.text = "ОПЕРАЦИЯ ВЫПОЛНЕНА" if success else "ОПЕРАЦИЯ ПРОВАЛЕНА"
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    box.add_child(title)
+    var details := Label.new()
+    details.text = operation_name+"\nИзменение рейтинга: %+d" % reward
+    box.add_child(details)
+    var close := Button.new()
+    close.text = "ВОЗВРАТ В ПРАВИТЕЛЬСТВО"
+    close.pressed.connect(func(): report.queue_free(); operation_report_closed.emit())
+    box.add_child(close)
 func show_interact(title: String) -> void:
     nearby_building = title
     interact_button.text = "ВЗАИМОДЕЙСТВИЕ: "+title
