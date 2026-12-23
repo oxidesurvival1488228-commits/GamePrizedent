@@ -210,7 +210,7 @@ func set_weather(is_rain: bool) -> void:
         rain.emitting = rainy
     var audio := get_tree().get_first_node_in_group("game_audio")
     if audio != null and audio.has_method("set_rain"):
-        audio.set_rain(rainy)
+        audio.call("set_rain",rainy)
 func _spawn_pedestrians() -> void:
     var routes := [
         [Vector3(-20,0.1,-5),Vector3(-20,0.1,18),Vector3(-5,0.1,18)],
