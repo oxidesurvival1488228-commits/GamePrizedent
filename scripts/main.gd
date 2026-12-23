@@ -22,6 +22,7 @@ var terminal_instance
 var government_desk: Node3D
 var terminal_camera: Camera3D
 var nearest_npc: Node3D
+var npc_interaction_active := false
 func _ready() -> void:
     _make_world()
     player = PLAYER_SCENE.instantiate()
@@ -179,6 +180,10 @@ func _update_nearest_npc() -> void:
             nearest_npc = candidate
     if is_instance_valid(nearest_npc):
         hud.show_interact("NPC: "+nearest_npc.npc_name+" — "+nearest_npc.role)
+        npc_interaction_active = true
+    elif npc_interaction_active:
+        hud.hide_interact()
+        npc_interaction_active = false
 
 func _spawn_motorcade() -> void:
     motorcade = Node3D.new()
