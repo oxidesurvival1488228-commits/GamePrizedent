@@ -39,10 +39,10 @@ var operations_panel: PanelContainer
 var map_open := false
 var points := [
  {"id":"mvd","title":"МВД","pos":Vector3(10,0,-13),"screen":Vector2(270,115)},
- {"id":"fsb","title":"ФСБ","pos":Vector3(-35,0,-30),"screen":Vector2(105,65)},
- {"id":"sk","title":"СК","pos":Vector3(35,0,-30),"screen":Vector2(395,35)},
- {"id":"hospital","title":"Больница","pos":Vector3(34,0,20),"screen":Vector2(395,135)},
- {"id":"admin","title":"Администрация","pos":Vector3(-34,0,20),"screen":Vector2(145,190)},
+ {"id":"fsb","title":"ФСБ","pos":Vector3(-35,0,-14),"screen":Vector2(105,65)},
+ {"id":"sk","title":"СК","pos":Vector3(35,0,-14),"screen":Vector2(395,35)},
+ {"id":"hospital","title":"Больница","pos":Vector3(34,0,10),"screen":Vector2(395,135)},
+ {"id":"admin","title":"Администрация","pos":Vector3(-8,0,10),"screen":Vector2(145,190)},
  {"id":"government","title":"Правительство / возврат","pos":Vector3(0,0,24),"screen":Vector2(205,300)}
 ]
 func _ready() -> void:
