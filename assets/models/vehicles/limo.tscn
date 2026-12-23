@@ -1,0 +1,193 @@
+[gd_scene load_steps=16 format=3]
+
+[sub_resource type="BoxMesh" id="M0"]
+size = Vector3(2.25, 0.58, 6.2)
+
+[sub_resource type="StandardMaterial3D" id="C0"]
+albedo_color = Color(0.025, 0.035, 0.05, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M1"]
+size = Vector3(1.85, 0.7, 3.3)
+
+[sub_resource type="StandardMaterial3D" id="C1"]
+albedo_color = Color(0.025, 0.035, 0.05, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M2"]
+size = Vector3(1.62, 0.52, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="C2"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M3"]
+size = Vector3(1.55, 0.5, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="C3"]
+albedo_color = Color(0.055, 0.16, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M4"]
+size = Vector3(1.8, 0.1, 2.7)
+
+[sub_resource type="StandardMaterial3D" id="C4"]
+albedo_color = Color(0.025, 0.035, 0.05, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M5"]
+size = Vector3(2.12, 0.18, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="C5"]
+albedo_color = Color(0.45, 0.48, 0.5, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M6"]
+size = Vector3(2.12, 0.18, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="C6"]
+albedo_color = Color(0.45, 0.48, 0.5, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M7"]
+size = Vector3(0.42, 0.18, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="C7"]
+albedo_color = Color(0.78, 0.8, 0.79, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M8"]
+size = Vector3(0.42, 0.18, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="C8"]
+albedo_color = Color(0.78, 0.8, 0.79, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M9"]
+size = Vector3(0.4, 0.2, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="C9"]
+albedo_color = Color(0.72, 0.055, 0.035, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="M10"]
+size = Vector3(0.4, 0.2, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="C10"]
+albedo_color = Color(0.72, 0.055, 0.035, 1)
+roughness = 0.82
+
+[sub_resource type="CylinderMesh" id="M11"]
+radius = 0.38
+height = 0.22
+
+[sub_resource type="StandardMaterial3D" id="C11"]
+albedo_color = Color(0.012, 0.014, 0.018, 1)
+roughness = 0.82
+
+[sub_resource type="CylinderMesh" id="M12"]
+radius = 0.38
+height = 0.22
+
+[sub_resource type="StandardMaterial3D" id="C12"]
+albedo_color = Color(0.012, 0.014, 0.018, 1)
+roughness = 0.82
+
+[sub_resource type="CylinderMesh" id="M13"]
+radius = 0.38
+height = 0.22
+
+[sub_resource type="StandardMaterial3D" id="C13"]
+albedo_color = Color(0.012, 0.014, 0.018, 1)
+roughness = 0.82
+
+[sub_resource type="CylinderMesh" id="M14"]
+radius = 0.38
+height = 0.22
+
+[sub_resource type="StandardMaterial3D" id="C14"]
+albedo_color = Color(0.012, 0.014, 0.018, 1)
+roughness = 0.82
+
+[node name="PresidentialLimousine" type="Node3D"]
+
+[node name="Chassis" type="MeshInstance3D" parent="."]
+mesh = SubResource("M0")
+material_override = SubResource("C0")
+position = Vector3(0, 0.68, 0)
+
+[node name="Cabin" type="MeshInstance3D" parent="."]
+mesh = SubResource("M1")
+material_override = SubResource("C1")
+position = Vector3(0, 1.28, -0.15)
+
+[node name="Windshield" type="MeshInstance3D" parent="."]
+mesh = SubResource("M2")
+material_override = SubResource("C2")
+position = Vector3(0, 1.32, -1.45)
+rotation = Vector3(-0.18, 0, 0)
+
+[node name="RearWindow" type="MeshInstance3D" parent="."]
+mesh = SubResource("M3")
+material_override = SubResource("C3")
+position = Vector3(0, 1.32, 1.2)
+rotation = Vector3(0.18, 0, 0)
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+mesh = SubResource("M4")
+material_override = SubResource("C4")
+position = Vector3(0, 1.68, -0.1)
+
+[node name="FrontBumper" type="MeshInstance3D" parent="."]
+mesh = SubResource("M5")
+material_override = SubResource("C5")
+position = Vector3(0, 0.46, -2.25)
+
+[node name="RearBumper" type="MeshInstance3D" parent="."]
+mesh = SubResource("M6")
+material_override = SubResource("C6")
+position = Vector3(0, 0.46, 2.25)
+
+[node name="Headlights" type="MeshInstance3D" parent="."]
+mesh = SubResource("M7")
+material_override = SubResource("C7")
+position = Vector3(-0.68, 0.78, -2.29)
+
+[node name="HeadlightsR" type="MeshInstance3D" parent="."]
+mesh = SubResource("M8")
+material_override = SubResource("C8")
+position = Vector3(0.68, 0.78, -2.29)
+
+[node name="TailLights" type="MeshInstance3D" parent="."]
+mesh = SubResource("M9")
+material_override = SubResource("C9")
+position = Vector3(-0.68, 0.78, 2.29)
+
+[node name="TailLightsR" type="MeshInstance3D" parent="."]
+mesh = SubResource("M10")
+material_override = SubResource("C10")
+position = Vector3(0.68, 0.78, 2.29)
+
+[node name="Wheel-1-1.55" type="MeshInstance3D" parent="."]
+mesh = SubResource("M11")
+material_override = SubResource("C11")
+position = Vector3(-1.03, 0.4, -1.55)
+rotation = Vector3(1.5707963267948966, 0, 0)
+
+[node name="Wheel-11.55" type="MeshInstance3D" parent="."]
+mesh = SubResource("M12")
+material_override = SubResource("C12")
+position = Vector3(-1.03, 0.4, 1.55)
+rotation = Vector3(1.5707963267948966, 0, 0)
+
+[node name="Wheel1-1.55" type="MeshInstance3D" parent="."]
+mesh = SubResource("M13")
+material_override = SubResource("C13")
+position = Vector3(1.03, 0.4, -1.55)
+rotation = Vector3(1.5707963267948966, 0, 0)
+
+[node name="Wheel11.55" type="MeshInstance3D" parent="."]
+mesh = SubResource("M14")
+material_override = SubResource("C14")
+position = Vector3(1.03, 0.4, 1.55)
+rotation = Vector3(1.5707963267948966, 0, 0)
