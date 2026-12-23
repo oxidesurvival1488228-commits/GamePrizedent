@@ -176,3 +176,7 @@ func _cancel_emergency() -> void:
     decree_log.append("%02d. Чрезвычайное положение — отменено" % (decree_log.size()+1))
     decree_signed.emit({"id":"cancel_emergency","name":"Отмена чрезвычайного положения","category":"Безопасность","rating":1,"order":2,"org":"МВД","reputation":2})
     _navigate("Активные указы")
+
+func _sign_selected() -> void:
+    if not selected.is_empty():
+        _select(selected)
