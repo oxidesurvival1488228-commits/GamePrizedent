@@ -11,10 +11,10 @@
 - Прямой ZIP: https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip
 - Interface Sounds — https://kenney.nl/assets/interface-sounds
 - Прямой ZIP: https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip
-- Из RPG Audio подберите оригинальные OGG; подходящие файлы (footstep00.ogg, footstep06.ogg, metalClick.ogg, bookPlace1.ogg, doorOpen1.ogg) скопируйте в assets/audio/.
-- footstep00.ogg — ходьба; footstep06.ogg — бег; metalClick.ogg — перезарядка; bookPlace1.ogg — печать; doorOpen1.ogg — дверь.
+- Из RPG Audio подберите оригинальные OGG; подходящие файлы (footstep00.ogg, footstep06.ogg, metalClick.ogg, bookPlace1.ogg, doorOpen_1.ogg) скопируйте в assets/audio/.
+- footstep00.ogg — ходьба; footstep06.ogg — бег; metalClick.ogg — перезарядка; bookPlace1.ogg — печать; doorOpen_1.ogg — дверь.
 - gunshot.ogg, siren.ogg, rain_loop.ogg и city_ambient.ogg — отдельные CC0-записи пока не выбраны; не переименовывайте неподходящий звук вместо них.
-- ui_click.ogg — короткий клик из Interface Sounds.
+- click_001.ogg — короткий клик из Interface Sounds.
 - Freesound CC0 search: https://freesound.org/search/?q=rain&f=license:%22Creative+Commons+0%22 — проверить лицензию каждого конкретного файла.
 
 ## 3D-модели — CC0
