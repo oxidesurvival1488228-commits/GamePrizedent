@@ -22,7 +22,8 @@ albedo_color = Color(0.05, 0.16, 0.22, 1)
 roughness = 0.82
 
 [sub_resource type="CylinderMesh" id="M3"]
-radius = 0.28
+top_radius = 0.28
+bottom_radius = 0.28
 height = 0.35
 
 [sub_resource type="StandardMaterial3D" id="C3"]
@@ -30,7 +31,8 @@ albedo_color = Color(0.08, 0.09, 0.1, 1)
 roughness = 0.82
 
 [sub_resource type="CylinderMesh" id="M4"]
-radius = 0.35
+top_radius = 0.35
+bottom_radius = 0.35
 height = 0.2
 
 [sub_resource type="StandardMaterial3D" id="C4"]
@@ -38,7 +40,8 @@ albedo_color = Color(0.01, 0.01, 0.01, 1)
 roughness = 0.82
 
 [sub_resource type="CylinderMesh" id="M5"]
-radius = 0.35
+top_radius = 0.35
+bottom_radius = 0.35
 height = 0.2
 
 [sub_resource type="StandardMaterial3D" id="C5"]
@@ -46,7 +49,8 @@ albedo_color = Color(0.01, 0.01, 0.01, 1)
 roughness = 0.82
 
 [sub_resource type="CylinderMesh" id="M6"]
-radius = 0.35
+top_radius = 0.35
+bottom_radius = 0.35
 height = 0.2
 
 [sub_resource type="StandardMaterial3D" id="C6"]
@@ -54,7 +58,8 @@ albedo_color = Color(0.01, 0.01, 0.01, 1)
 roughness = 0.82
 
 [sub_resource type="CylinderMesh" id="M7"]
-radius = 0.35
+top_radius = 0.35
+bottom_radius = 0.35
 height = 0.2
 
 [sub_resource type="StandardMaterial3D" id="C7"]
