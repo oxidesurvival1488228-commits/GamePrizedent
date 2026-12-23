@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [sub_resource type="BoxMesh" id="M0"]
 size = Vector3(3.8, 0.22, 0.55)
