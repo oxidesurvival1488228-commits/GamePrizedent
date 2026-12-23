@@ -212,7 +212,12 @@ func _make_street_props() -> void:
     for i in range(8):
         var x := -25.0 if i%2==0 else 25.0
         var z := -35.0+float(i)*9.0
-        add_child(_box("Фонарь",Vector3(x,2.2,z),Vector3(0.18,4.4,0.18),Color(0.12,0.13,0.14)))
+        var lamp := MODEL_LOADER.instantiate_model("city",["street_lamp"])
+        if lamp != null:
+            lamp.position = Vector3(x,0,z)
+            add_child(lamp)
+        else:
+            add_child(_box("Фонарь",Vector3(x,2.2,z),Vector3(0.18,4.4,0.18),Color(0.12,0.13,0.14)))
 func _spawn_enemies() -> void:
     var positions := [Vector3(-8,0.1,-3),Vector3(9,0.1,-7),Vector3(5,0.1,-25)]
     for i in range(positions.size()):
@@ -518,6 +523,10 @@ func _activate_emergency_checkpoints() -> void:
             checkpoint.add_child(patrol_car)
             patrol_car.add_child(_visual_box(Vector3(1.8,0.9,3.8),Vector3(0,0.65,0),Color(0.04,0.12,0.24)))
             patrol_car.add_child(_visual_box(Vector3(1.4,0.18,0.35),Vector3(0,1.13,0),Color(0.12,0.35,0.8)))
+        var barrier := MODEL_LOADER.instantiate_model("city",["road_barrier"])
+        if barrier != null:
+            barrier.position = Vector3(0,0,1.4)
+            checkpoint.add_child(barrier)
         for officer_index in range(2):
             var officer := Node3D.new()
             officer.set_script(NPC_SCRIPT)
