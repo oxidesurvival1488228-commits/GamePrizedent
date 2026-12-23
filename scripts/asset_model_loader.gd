@@ -12,9 +12,10 @@ static func instantiate_model(category: String, preferred_tokens: Array[String] 
     if not ROOTS.has(category):
         return null
     var folder: String = ROOTS[category]
-    if not DirAccess.dir_exists_absolute(folder):
+    var directory := DirAccess.open(folder)
+    if directory == null:
         return null
-    var files := DirAccess.get_files_at(folder)
+    var files := directory.get_files()
     files.sort()
     var candidates: Array[String] = []
     for file in files:
@@ -47,3 +48,13 @@ static func instantiate_model(category: String, preferred_tokens: Array[String] 
         push_warning("AssetModelLoader: корневой узел модели не Node3D: "+folder+selected)
         return null
     return instance as Node3D
+
+static func play_first_animation(root: Node) -> bool:
+    for node in root.find_children("*","AnimationPlayer",true,false):
+        var animation_player := node as AnimationPlayer
+        if animation_player != null:
+            var names := animation_player.get_animation_list()
+            if not names.is_empty():
+                animation_player.play(str(names[0]))
+                return true
+    return false
