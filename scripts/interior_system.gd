@@ -58,6 +58,23 @@ func _build_rooms() -> void:
         room.visible = false
         room_nodes[spec.name] = room
 func _room_box(parent: Node3D,pos: Vector3,size: Vector3,color: Color) -> void:
+    var body := StaticBody3D.new()
+    body.position = pos
+    var mesh := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = size
+    mesh.mesh = box
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mesh.material_override = mat
+    body.add_child(mesh)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    collision.shape = shape
+    body.add_child(collision)
+    parent.add_child(body)
+func _part(parent: Node3D,size: Vector3,pos: Vector3,color: Color) -> void:
     var mesh := MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = size
@@ -66,9 +83,7 @@ func _room_box(parent: Node3D,pos: Vector3,size: Vector3,color: Color) -> void:
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
     mesh.material_override = mat
-    parent.add_child(mesh)
-func _part(parent: Node3D,size: Vector3,pos: Vector3,color: Color) -> void:
-    _room_box(parent,pos,size,color)
+    parent.add_child(mesh))
 func _zone(parent: Node3D,label: String,pos: Vector3) -> void:
     var area := Area3D.new()
     area.position = pos
