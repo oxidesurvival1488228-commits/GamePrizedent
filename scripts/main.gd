@@ -151,6 +151,7 @@ func _spawn_enemies() -> void:
         profile.show_body = false
         profile.add_to_group("dialogue_npcs")
         enemy.add_child(profile)
+        enemy.npc_profile = profile
 func _spawn_dialogue_npcs() -> void:
     var entries := [
         {"name":"Сергей Климов","role":"ППС","position":Vector3(4,0,-10)},
@@ -332,6 +333,10 @@ func _on_terminal_decree_signed(decree: Dictionary) -> void:
     hud.current_rating = int(terminal_instance.rating)
     hud.update_health(player.health,player.max_health)
     hud.set_objective("Подписан документ: "+str(decree.get("name","Указ")))
+    for actor in get_tree().get_nodes_in_group("dialogue_npcs"):
+        if actor.has_method("react_to_decree"):
+            actor.react_to_decree(str(decree.get("name","новый указ")))
+    _save_game()
 
 func _on_terminal_closed() -> void:
     terminal_open = false
