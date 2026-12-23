@@ -13,8 +13,8 @@ const NPC_SCRIPT := preload("res://scripts/npc_dialogue.gd")
 var district_data := [
  {"name":"Центр","bounds":"x −12…12, z 8…38","center":Vector3(0,0,22),"color":Color(0.18,0.32,0.48),"height":12.0},
  {"name":"Деловой и силовой","bounds":"x −38…38, z −18…8","center":Vector3(0,0,-8),"color":Color(0.25,0.34,0.42),"height":9.0},
- {"name":"Социальный","bounds":"x −38…−12, z −38…−18","center":Vector3(-25,0,-28),"color":Color(0.28,0.38,0.3),"height":7.0},
- {"name":"Промышленная окраина","bounds":"x 12…38, z −38…−18","center":Vector3(25,0,-28),"color":Color(0.42,0.3,0.22),"height":6.0}
+ {"name":"Социальный","bounds":"x 12…38, z 8…38","center":Vector3(25,0,23),"color":Color(0.28,0.38,0.3),"height":7.0},
+ {"name":"Промышленная окраина","bounds":"x −38…38, z −38…−18","center":Vector3(0,0,-28),"color":Color(0.42,0.3,0.22),"height":6.0}
 ]
 func setup(target: Node3D) -> void:
     player = target
