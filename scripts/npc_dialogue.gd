@@ -51,7 +51,11 @@ func _ready() -> void:
     add_to_group("dialogue_npcs")
     lines = LINES.get(role,LINES["Прохожий"])
     if show_body:
-        var token := "police_officer" if role == "ППС" else "bandit" if role == "Бандит" else "bodyguard" if role == "Телохранитель" else "civilian"
+        var token := "civilian"
+        match role:
+            "ППС": token = "police_officer"
+            "Бандит": token = "bandit"
+            "Телохранитель": token = "bodyguard"
         var model := MODEL_LOADER.instantiate_model("characters",[token])
         if model != null:
             model.name = "Imported_"+role
