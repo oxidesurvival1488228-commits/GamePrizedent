@@ -4,6 +4,7 @@ signal look_dragged(delta: Vector2)
 signal interact_pressed(building_title: String)
 signal decree_selected(decree_name: String, effect: int)
 signal destination_selected(destination_id: String, world_position: Vector3)
+signal vehicle_interact_pressed
 var is_running := false
 var nearby_building := ""
 var current_rating := 55
@@ -16,6 +17,9 @@ var interact_button: Button
 var status_label: Label
 var map_panel: PanelContainer
 var fade_rect: ColorRect
+var map_canvas: Control
+var free_marker: Label
+var vehicle_button: Button
 var map_open := false
 var points := [
  {"id":"mvd","title":"МВД","pos":Vector3(0,0,-13),"screen":Vector2(270,115)},
@@ -63,6 +67,9 @@ func _build_ui() -> void:
     interact_button = _button(root,"ПРОВЕРИТЬ ОБЪЕКТ",Vector2(900,500),Vector2(220,58))
     interact_button.visible = false
     interact_button.pressed.connect(func(): interact_pressed.emit(nearby_building))
+    vehicle_button = _button(root,"СЕСТЬ В ЛИМУЗИН",Vector2(850,425),Vector2(250,58))
+    vehicle_button.visible = false
+    vehicle_button.pressed.connect(func(): vehicle_interact_pressed.emit())
     var decree := _button(root,"УКАЗЫ",Vector2(1090,480),Vector2(150,58))
     decree.pressed.connect(func(): open_inspection("Президентская канцелярия"))
     panel = PanelContainer.new()
@@ -84,6 +91,9 @@ func _build_ui() -> void:
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     map_box.add_child(title)
     var canvas := Control.new()
+    map_canvas = canvas
+    canvas.mouse_filter = Control.MOUSE_FILTER_STOP
+    canvas.gui_input.connect(_on_map_input)
     canvas.custom_minimum_size = Vector2(580,390)
     canvas.size = Vector2(580,390)
     map_box.add_child(canvas)
@@ -108,6 +118,13 @@ func _build_ui() -> void:
         var point_pos: Vector3 = point.pos
         marker.pressed.connect(func(): destination_selected.emit(point_id,point_pos); close_map())
         canvas.add_child(marker)
+    free_marker = Label.new()
+    free_marker.text = "◆"
+    free_marker.add_theme_font_size_override("font_size",28)
+    free_marker.add_theme_color_override("font_color",Color(1,0.85,0.1))
+    free_marker.visible = false
+    free_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    canvas.add_child(free_marker)
     var close := Button.new()
     close.text = "ЗАКРЫТЬ КАРТУ"
     close.pressed.connect(close_map)
@@ -117,6 +134,28 @@ func _build_ui() -> void:
     fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(fade_rect)
+func _on_map_input(event: InputEvent) -> void:
+    var tap := false
+    var local_pos := Vector2.ZERO
+    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+        tap = true
+        local_pos = event.position
+    elif event is InputEventScreenTouch and event.pressed:
+        tap = true
+        local_pos = event.position
+    if not tap or local_pos.x < 0 or local_pos.y < 0 or local_pos.x > 580 or local_pos.y > 390:
+        return
+    var world_x := (local_pos.x / 580.0 - 0.5) * 80.0
+    var world_z := (local_pos.y / 390.0 - 0.5) * 80.0
+    free_marker.position = local_pos - Vector2(10,25)
+    free_marker.visible = true
+    destination_selected.emit("custom",Vector3(world_x,0,world_z))
+    close_map()
+    map_canvas.accept_event()
+
+func show_vehicle_interact(show: bool) -> void:
+    vehicle_button.visible = show
+
 func _button(parent: Control,label: String,pos: Vector2,size: Vector2) -> Button:
     var button := Button.new()
     button.text = label
