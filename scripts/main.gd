@@ -12,16 +12,20 @@ var current_location := "government"
 var cutscene_running := false
 var pps_checkpoint: Node3D
 var camera_offset := Vector3(12,8,12)
+var is_in_limo := false
+var save_path := "user://iron_mandate.cfg"
+var save_clock := 0.0
 func _ready() -> void:
     _make_world()
     player = PLAYER_SCENE.instantiate()
-    player.position = Vector3(0,0.1,24)
+    player.position = Vector3(0,0.1,19)
     add_child(player)
     hud = HUD_SCENE.instantiate()
     add_child(hud)
     hud.interact_pressed.connect(_on_interact)
     hud.decree_selected.connect(_on_decree_selected)
     hud.destination_selected.connect(_on_destination_selected)
+    hud.vehicle_interact_pressed.connect(_on_vehicle_interact)
     player.set_hud(hud)
     _make_building(Vector3(0,0,-13),Vector3(12,8,8),"Министерство внутренних дел")
     _make_building(Vector3(-17,0,-5),Vector3(8,6,8),"Городская администрация")
@@ -32,8 +36,16 @@ func _ready() -> void:
     _spawn_enemies()
     _spawn_motorcade()
     _spawn_cinematic_camera()
+    _load_game()
     hud.set_objective("Вы на парковке правительства. Откройте миникарту для выезда.")
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+    if not cutscene_running:
+        save_clock += delta
+        if save_clock >= 5.0:
+            save_clock = 0.0
+            _save_game()
+        var near_limo := is_in_limo or player.global_position.distance_to(motorcade.limo.global_position) <= 4.5
+        hud.show_vehicle_interact(near_limo,is_in_limo)
     if cutscene_running and is_instance_valid(motorcade.limo):
         cinematic_camera.global_position = motorcade.limo.global_position+camera_offset
         cinematic_camera.look_at(motorcade.limo.global_position+Vector3(0,1,0),Vector3.UP)
@@ -91,7 +103,9 @@ func _spawn_cinematic_camera() -> void:
     cinematic_camera.current = false
     cinematic_camera.fov = 72.0
 func _on_destination_selected(destination_id: String,destination: Vector3) -> void:
-    if cutscene_running or destination_id == current_location:
+    if cutscene_running or not is_in_limo or destination_id == current_location:
+        if not is_in_limo:
+            hud.set_objective("Сначала подойдите к лимузину и нажмите «СЕСТЬ В ЛИМУЗИН».")
         return
     _run_motorcade_cutscene(destination_id,destination)
 func _run_motorcade_cutscene(destination_id: String,destination: Vector3) -> void:
@@ -111,9 +125,11 @@ func _run_motorcade_cutscene(destination_id: String,destination: Vector3) -> voi
     _spawn_pps_checkpoint(destination)
     player.global_position = destination+Vector3(0,0.1,7)
     player.visible = true
+    is_in_limo = false
     player.camera.current = true
     player.set_control_enabled(true)
     current_location = destination_id
+    _save_game()
     hud.set_objective("Прибытие: "+destination_id+". Метка выполнена.")
     await hud.fade_from_black(0.45)
     cutscene_running = false
@@ -160,6 +176,45 @@ func _box(label: String,pos: Vector3,size: Vector3,color: Color) -> StaticBody3D
     collision.shape = shape
     body.add_child(collision)
     return body
+func _on_vehicle_interact() -> void:
+    if is_in_limo:
+        is_in_limo = false
+        player.visible = true
+        player.global_position = motorcade.limo.global_position + Vector3(2.5,0.1,0)
+        player.camera.current = true
+        player.set_control_enabled(true)
+        hud.show_vehicle_interact(false,false)
+        hud.set_objective("Вы вышли из лимузина.")
+    elif player.global_position.distance_to(motorcade.limo.global_position) <= 4.5:
+        is_in_limo = true
+        player.visible = false
+        player.set_control_enabled(false)
+        player.camera.current = false
+        hud.show_vehicle_interact(true,true)
+        hud.set_objective("Вы в лимузине. Откройте миникарту и выберите точку или поставьте метку.")
+
+func _save_game() -> void:
+    var config := ConfigFile.new()
+    var saved_position: Vector3 = motorcade.limo.global_position if is_in_limo else player.global_position
+    config.set_value("player","position",saved_position)
+    config.set_value("game","rating",hud.current_rating)
+    config.set_value("game","location",current_location)
+    config.save(save_path)
+
+func _load_game() -> void:
+    var config := ConfigFile.new()
+    if config.load(save_path) != OK:
+        return
+    player.global_position = config.get_value("player","position",player.global_position)
+    hud.current_rating = int(config.get_value("game","rating",hud.current_rating))
+    current_location = str(config.get_value("game","location",current_location))
+    hud.update_health(player.health,player.max_health)
+    hud.set_objective("Сохранение загружено. Подойдите к лимузину для посадки.")
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_WM_CLOSE_REQUEST and is_instance_valid(player) and is_instance_valid(hud):
+        _save_game()
+
 func _on_interact(building_title: String) -> void:
     hud.open_inspection(building_title)
 func _on_decree_selected(decree_name: String,effect: int) -> void:
