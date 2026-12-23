@@ -1,4 +1,5 @@
 extends Node3D
+const MODEL_LOADER := preload("res://scripts/asset_model_loader.gd")
 @export var npc_name := "Илья Соколов"
 @export var role := "Прохожий"
 @export var show_body := true
@@ -50,16 +51,23 @@ func _ready() -> void:
     add_to_group("dialogue_npcs")
     lines = LINES.get(role,LINES["Прохожий"])
     if show_body:
-        var mesh_instance := MeshInstance3D.new()
-        var capsule := CapsuleMesh.new()
-        capsule.radius = 0.34
-        capsule.height = 1.65
-        mesh_instance.mesh = capsule
-        mesh_instance.position.y = 0.83
-        var material := StandardMaterial3D.new()
-        material.albedo_color = _role_color()
-        mesh_instance.material_override = material
-        add_child(mesh_instance)
+        var token := "police" if role == "ППС" else "character"
+        var model := MODEL_LOADER.instantiate_model("characters",[token])
+        if model != null:
+            model.name = "Imported_"+role
+            model.scale = Vector3.ONE * 0.95
+            add_child(model)
+        else:
+            var mesh_instance := MeshInstance3D.new()
+            var capsule := CapsuleMesh.new()
+            capsule.radius = 0.34
+            capsule.height = 1.65
+            mesh_instance.mesh = capsule
+            mesh_instance.position.y = 0.83
+            var material := StandardMaterial3D.new()
+            material.albedo_color = _role_color()
+            mesh_instance.material_override = material
+            add_child(mesh_instance)
         var hit_area := Area3D.new()
         hit_area.name = "NPC_HitArea"
         var hit_shape_node := CollisionShape3D.new()
