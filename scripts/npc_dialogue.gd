@@ -60,6 +60,16 @@ func _ready() -> void:
         material.albedo_color = _role_color()
         mesh_instance.material_override = material
         add_child(mesh_instance)
+        var hit_area := Area3D.new()
+        hit_area.name = "NPC_HitArea"
+        var hit_shape_node := CollisionShape3D.new()
+        var hit_shape := CapsuleShape3D.new()
+        hit_shape.radius = 0.36
+        hit_shape.height = 1.7
+        hit_shape_node.shape = hit_shape
+        hit_shape_node.position.y = 0.83
+        hit_area.add_child(hit_shape_node)
+        add_child(hit_area)
     name_label = Label3D.new()
     name_label.text = npc_name+" • "+role
     name_label.position.y = 2.0
@@ -116,3 +126,7 @@ func react_to_attack() -> String:
     return speak("attack")
 func combat_line() -> String:
     return speak("combat")
+
+func take_damage(amount: float) -> void:
+    react_to_attack()
+    combat_line()
