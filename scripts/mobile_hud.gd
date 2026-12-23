@@ -145,6 +145,19 @@ func _build_ui() -> void:
     land.size = Vector2(580,390)
     land.mouse_filter = Control.MOUSE_FILTER_IGNORE
     canvas.add_child(land)
+    var districts := [
+        {"pos":Vector2(203,234),"size":Vector2(174,146),"color":Color(0.12,0.22,0.34,0.42)},
+        {"pos":Vector2(14,107),"size":Vector2(551,127),"color":Color(0.22,0.29,0.36,0.38)},
+        {"pos":Vector2(377,234),"size":Vector2(188,146),"color":Color(0.18,0.3,0.2,0.42)},
+        {"pos":Vector2(14,10),"size":Vector2(551,97),"color":Color(0.34,0.24,0.16,0.42)}
+    ]
+    for district in districts:
+        var zone := ColorRect.new()
+        zone.position = district.pos
+        zone.size = district.size
+        zone.color = district.color
+        zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        canvas.add_child(zone)
     for x_world in [-26.0,0.0,26.0]:
         var road := ColorRect.new()
         road.position = Vector2((x_world+40.0)/80.0*580.0-29.0,0)
@@ -159,6 +172,14 @@ func _build_ui() -> void:
         road.color = Color(0.32,0.34,0.35)
         road.mouse_filter = Control.MOUSE_FILTER_IGNORE
         canvas.add_child(road)
+    for district_label in [{"text":"ЦЕНТР","pos":Vector2(255,350)},{"text":"ДЕЛОВОЙ / СИЛОВОЙ","pos":Vector2(195,120)},{"text":"СОЦИАЛЬНЫЙ","pos":Vector2(420,350)},{"text":"ПРОМЫШЛЕННЫЙ","pos":Vector2(205,24)}]:
+        var district_name := Label.new()
+        district_name.text = district_label.text
+        district_name.position = district_label.pos
+        district_name.add_theme_font_size_override("font_size",12)
+        district_name.add_theme_color_override("font_color",Color(0.82,0.88,0.86,0.82))
+        district_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        canvas.add_child(district_name)
     for point in points:
         var marker := Button.new()
         marker.text = "● "+str(point.title)
