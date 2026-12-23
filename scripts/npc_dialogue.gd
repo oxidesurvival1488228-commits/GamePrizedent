@@ -110,15 +110,17 @@ func speak(context: String) -> String:
 func interact() -> String:
     return speak("greeting")
 func present_identity() -> String:
-    if role == "ППС":
-        return speak("identity")
-    if role == "Сотрудник учреждения":
-        return speak("identity")
-    if role == "Бандит":
-        return speak("identity")
-    if role == "Телохранитель":
-        return speak("identity")
-    return speak("identity")
+    match role:
+        "ППС":
+            return "Проверка удостоверения завершена. "+speak("identity")
+        "Сотрудник учреждения":
+            return "Сотрудник признаёт президентские полномочия. "+speak("identity")
+        "Бандит":
+            return "Бандит замечает удостоверение, но не гарантирует подчинение. "+speak("identity")
+        "Телохранитель":
+            return "Личность подтверждена, протокол охраны активен. "+speak("identity")
+        _:
+            return "Гражданин узнаёт Президента. "+speak("identity")
 func react_to_decree(decree_name: String) -> String:
     var phrase := speak("decree")
     return phrase
