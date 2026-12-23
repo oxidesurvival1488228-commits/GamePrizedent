@@ -1,5 +1,6 @@
 extends Node3D
 
+const MODEL_LOADER := preload("res://scripts/asset_model_loader.gd")
 signal convoy_ready
 @export var follow_distance := 5.2
 @export var travel_seconds := 4.0
@@ -90,19 +91,27 @@ func play_route(world_points: Array[Vector3]) -> void:
 
 func _build_vehicle(car: Node3D, role: String, index: int) -> void:
     var is_limo := role == "Президентский лимузин"
-    var width := 2.2 if is_limo else 1.9
-    var length := 5.4 if is_limo else 4.0
-    car.add_child(_box(Vector3(width, 0.72, length), Vector3(0, 0.75, 0), Color(0.025, 0.035, 0.045) if is_limo else Color(0.065, 0.08, 0.095)))
-    car.add_child(_box(Vector3(width * 0.82, 0.62, length * 0.55), Vector3(0, 1.38, 0), Color(0.035, 0.055, 0.07)))
-    for x in [-width * 0.52, width * 0.52]:
-        for z in [-length * 0.31, length * 0.31]:
-            car.add_child(_box(Vector3(0.22, 0.55, 0.72), Vector3(x, 0.42, z), Color(0.01, 0.01, 0.012)))
+    var tokens: Array[String] = ["limousine","limo"] if is_limo else ["police","suv","car"]
+    var imported := MODEL_LOADER.instantiate_model("vehicles",tokens)
+    if imported != null:
+        imported.name = "ImportedVehicleModel"
+        imported.scale = Vector3.ONE * (1.35 if is_limo else 1.0)
+        imported.position.y = 0.0
+        car.add_child(imported)
+    else:
+        var width := 2.2 if is_limo else 1.9
+        var length := 5.4 if is_limo else 4.0
+        car.add_child(_box(Vector3(width,0.72,length),Vector3(0,0.75,0),Color(0.025,0.035,0.045) if is_limo else Color(0.065,0.08,0.095)))
+        car.add_child(_box(Vector3(width*0.82,0.62,length*0.55),Vector3(0,1.38,0),Color(0.035,0.055,0.07)))
+        for x in [-width*0.52,width*0.52]:
+            for z in [-length*0.31,length*0.31]:
+                car.add_child(_box(Vector3(0.22,0.55,0.72),Vector3(x,0.42,z),Color(0.01,0.01,0.012)))
     if role.contains("безопасность") or role.contains("Охрана") or role.contains("разведка") or role.contains("прикрытия"):
-        car.add_child(_box(Vector3(0.8, 0.13, 0.22), Vector3(0, 1.72, 0), Color(0.08, 0.2, 0.85)))
+        car.add_child(_box(Vector3(0.8,0.13,0.22),Vector3(0,1.72,0),Color(0.08,0.2,0.85)))
     if role.contains("РЭБ"):
-        car.add_child(_box(Vector3(0.9, 0.18, 0.8), Vector3(0, 1.85, 0.1), Color(0.18, 0.22, 0.24)))
+        car.add_child(_box(Vector3(0.9,0.18,0.8),Vector3(0,1.85,0.1),Color(0.18,0.22,0.24)))
     if role.contains("Пресса"):
-        car.add_child(_box(Vector3(0.65, 0.18, 0.35), Vector3(0, 1.8, 0), Color(0.65, 0.65, 0.62)))
+        car.add_child(_box(Vector3(0.65,0.18,0.35),Vector3(0,1.8,0),Color(0.65,0.65,0.62)))
 
 func _box(size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
     var instance := MeshInstance3D.new()
