@@ -21,6 +21,13 @@ func _ready() -> void:
     material.albedo_color = Color(0.07,0.1,0.16)
     body.material_override = material
     add_child(body)
+    var hit_shape := CollisionShape3D.new()
+    var capsule_shape := CapsuleShape3D.new()
+    capsule_shape.radius = 0.34
+    capsule_shape.height = 1.7
+    hit_shape.shape = capsule_shape
+    hit_shape.position.y = 0.85
+    add_child(hit_shape)
     player_ref = get_tree().get_first_node_in_group("player") as Node3D
 
 func _physics_process(delta: float) -> void:
