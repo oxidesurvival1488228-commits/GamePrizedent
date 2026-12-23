@@ -53,6 +53,8 @@ func _process(delta: float) -> void:
             _save_game()
         var near_limo := is_in_limo or player.global_position.distance_to(motorcade.limo.global_position) <= 4.5
         hud.show_vehicle_interact(near_limo,is_in_limo)
+        var near_desk := player.global_position.distance_to(government_desk.global_position) <= 3.2 and not is_in_limo
+        hud.show_desk_interact(near_desk)
     if cutscene_running and is_instance_valid(motorcade.limo):
         cinematic_camera.global_position = motorcade.limo.global_position+camera_offset
         cinematic_camera.look_at(motorcade.limo.global_position+Vector3(0,1,0),Vector3.UP)
@@ -144,6 +146,11 @@ func _spawn_cinematic_camera() -> void:
     cinematic_camera.current = false
     cinematic_camera.fov = 72.0
 func _on_destination_selected(destination_id: String,destination: Vector3) -> void:
+    var grounded = _resolve_map_destination(destination)
+    if grounded == null:
+        hud.set_objective("Метка вне городской зоны или не попала на землю. Выберите точку внутри Новограда.")
+        return
+    destination = grounded
     if cutscene_running or not is_in_limo or destination_id == current_location:
         if not is_in_limo:
             hud.set_objective("Сначала подойдите к лимузину и нажмите «СЕСТЬ В ЛИМУЗИН».")
