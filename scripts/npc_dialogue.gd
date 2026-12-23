@@ -47,6 +47,7 @@ const LINES := {
 }
 func _ready() -> void:
     add_to_group("dialogue_npcs")
+    add_to_group("dialogue_npcs")
     lines = LINES.get(role,LINES["Прохожий"])
     if show_body:
         var mesh_instance := MeshInstance3D.new()
