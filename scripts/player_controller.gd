@@ -181,7 +181,7 @@ func _rotate_view(delta: Vector2) -> void:
 func _play_audio(key: String) -> void:
     var audio := get_tree().get_first_node_in_group("game_audio")
     if audio != null and audio.has_method("play_sfx"):
-        audio.play_sfx(key)
+        audio.call("play_sfx",key)
 
 func _build_weapon_view() -> void:
     weapon_view = Node3D.new()
