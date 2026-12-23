@@ -27,19 +27,30 @@ func _ready() -> void:
     shot_player = AudioStreamPlayer.new()
     add_child(step_player)
     add_child(shot_player)
-    step_player.stream = _make_tone(95.0,0.055,0.16)
-    shot_player.stream = _make_tone(62.0,0.12,0.32)
+    step_player.stream = _make_sfx("step")
+    shot_player.stream = _make_sfx("shot")
     if not OS.has_feature("android"):
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func _make_tone(frequency: float,duration: float,volume: float) -> AudioStreamWAV:
+func _make_sfx(kind: String) -> AudioStreamWAV:
     var rate := 22050
+    var duration := 0.16 if kind == "step" else 0.34
     var count := int(rate*duration)
     var data := PackedByteArray()
     data.resize(count*2)
     for i in range(count):
-        var envelope := 1.0-float(i)/float(count)
-        var sample := sin(TAU*frequency*float(i)/float(rate))*envelope*volume
+        var t := float(i)/float(rate)
+        var noise_seed := sin(float(i)*12.9898+78.233)*43758.5453
+        var noise := (noise_seed-floor(noise_seed))*2.0-1.0
+        var sample := 0.0
+        if kind == "step":
+            var envelope := exp(-t*28.0)
+            sample = (sin(TAU*85.0*t)*0.55+noise*0.45)*envelope*0.25
+        else:
+            var crack := noise*exp(-t*55.0)*0.75
+            var body := sin(TAU*58.0*t)*exp(-t*18.0)*0.55
+            var tail := sin(TAU*34.0*t)*exp(-t*7.0)*0.15
+            sample = (crack+body+tail)*0.35
         data.encode_s16(i*2,int(clamp(sample,-1.0,1.0)*32767.0))
     var stream := AudioStreamWAV.new()
     stream.format = AudioStreamWAV.FORMAT_16_BITS
