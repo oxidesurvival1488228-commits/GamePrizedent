@@ -28,7 +28,9 @@
 - ППС и машины перекрытия — визуальные заглушки без AI и коллизий.
 - Синтезированные шаги/выстрел — временные звуки. Для замены на полноценные CC0-ассеты:
   - Kenney RPG Audio (CC0): https://kenney.nl/assets/rpg-audio — содержит набор шагов.
-  - Kenney Impact Sounds (CC0): https://kenney.nl/assets/impact-sounds — содержит шаги и звуки ударов/воздействий; подобрать подходящий выстрел из набора или взять отдельный CC0 gunshot.
+  - Kenney Impact Sounds (CC0): https://kenney.nl/assets/impact-sounds — шаги/удары.
+  - Freesound Gun Shot 85 (CC0): https://freesound.org/people/SignatureSoundsOrg/sounds/876004/ — отдельный выстрел; на странице указан CC0.
+  - Альтернатива: BigSoundBank Rifle Shot #1 (CC0): https://bigsoundbank.com/rifle-shot-1-s2853.html.
   - Лицензия CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 - Godot runtime не проверен, APK не собран. Возможны ошибки GDScript/API, размеров UI и координат маршрута.
 
