@@ -5,6 +5,7 @@ const BUILDING_SCENE := preload("res://scenes/building.tscn")
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const MOTORCADE_SCRIPT := preload("res://scripts/motorcade_manager.gd")
 const TERMINAL_SCRIPT := preload("res://scripts/presidential_terminal.gd")
+const NPC_SCRIPT := preload("res://scripts/npc_dialogue.gd")
 var player
 var hud
 var motorcade
@@ -20,6 +21,7 @@ var terminal_open := false
 var terminal_instance
 var government_desk: Node3D
 var terminal_camera: Camera3D
+var nearest_npc: Node3D
 func _ready() -> void:
     _make_world()
     player = PLAYER_SCENE.instantiate()
@@ -41,6 +43,7 @@ func _ready() -> void:
     _make_street_props()
     _make_government_desk()
     _spawn_enemies()
+    _spawn_dialogue_npcs()
     _spawn_motorcade()
     _spawn_cinematic_camera()
     _load_game()
@@ -56,6 +59,7 @@ func _process(delta: float) -> void:
         hud.show_vehicle_interact(near_limo,is_in_limo)
         var near_desk := player.global_position.distance_to(government_desk.global_position) <= 3.2 and not is_in_limo
         hud.show_desk_interact(near_desk)
+        _update_nearest_npc()
     if cutscene_running and is_instance_valid(motorcade.limo):
         cinematic_camera.global_position = motorcade.limo.global_position+camera_offset
         cinematic_camera.look_at(motorcade.limo.global_position+Vector3(0,1,0),Vector3.UP)
@@ -140,6 +144,41 @@ func _spawn_enemies() -> void:
         enemy.set_script(ENEMY_SCRIPT)
         enemy.position = p
         add_child(enemy)
+        var profile := Node3D.new()
+        profile.set_script(NPC_SCRIPT)
+        profile.npc_name = ["Денис Кравцов","Павел Орлов","Роман Седых"][get_child_count()%3]
+        profile.role = "Бандит"
+        profile.show_body = false
+        profile.add_to_group("dialogue_npcs")
+        enemy.add_child(profile)
+func _spawn_dialogue_npcs() -> void:
+    var entries := [
+        {"name":"Сергей Климов","role":"ППС","position":Vector3(4,0,-10)},
+        {"name":"Марина Белова","role":"Сотрудник учреждения","position":Vector3(-19,0,-2)},
+        {"name":"Олег Миронов","role":"Телохранитель","position":Vector3(3,0,20)},
+        {"name":"Анна Лебедева","role":"Прохожий","position":Vector3(12,0,5)}
+    ]
+    for entry in entries:
+        var actor := Node3D.new()
+        actor.set_script(NPC_SCRIPT)
+        actor.npc_name = entry.name
+        actor.role = entry.role
+        actor.position = entry.position
+        add_child(actor)
+
+func _update_nearest_npc() -> void:
+    nearest_npc = null
+    var best := 3.8
+    for candidate in get_tree().get_nodes_in_group("dialogue_npcs"):
+        if not is_instance_valid(candidate):
+            continue
+        var distance: float = player.global_position.distance_to(candidate.global_position)
+        if distance < best:
+            best = distance
+            nearest_npc = candidate
+    if is_instance_valid(nearest_npc):
+        hud.show_interact("NPC: "+nearest_npc.npc_name+" — "+nearest_npc.role)
+
 func _spawn_motorcade() -> void:
     motorcade = Node3D.new()
     motorcade.name = "PresidentialMotorcade"
@@ -302,6 +341,9 @@ func _on_terminal_closed() -> void:
     _save_game()
 
 func _on_interact(building_title: String) -> void:
+    if is_instance_valid(nearest_npc):
+        hud.set_objective(nearest_npc.interact())
+        return
     hud.open_inspection(building_title)
 func _on_decree_selected(decree_name: String,effect: int) -> void:
     hud.apply_decree(decree_name,effect)
