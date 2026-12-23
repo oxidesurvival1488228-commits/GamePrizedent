@@ -188,9 +188,9 @@ func _on_vehicle_interact() -> void:
         hud.set_objective("Вы вышли из лимузина.")
     elif player.global_position.distance_to(motorcade.limo.global_position) <= 4.5:
         is_in_limo = true
+        player.global_position = motorcade.limo.global_position + Vector3(0,0.1,0)
         player.visible = false
         player.set_control_enabled(false)
-        player.camera.current = false
         hud.show_vehicle_interact(true,true)
         hud.set_objective("Вы в лимузине. Откройте миникарту и выберите точку или поставьте метку.")
 
