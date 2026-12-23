@@ -101,12 +101,15 @@ func _fire_weapon() -> void:
     var end := origin + (-camera.global_transform.basis.z * weapon_range)
     var query := PhysicsRayQueryParameters3D.create(origin, end)
     query.exclude = [get_rid()]
+    query.collide_with_areas = true
     var result := get_world_3d().direct_space_state.intersect_ray(query)
     if result.is_empty():
         return
     var hit: Object = result.get("collider")
     if hit != null and hit.has_method("take_damage"):
         hit.take_damage(weapon_damage)
+    elif hit is Area3D and hit.get_parent() != null and hit.get_parent().has_method("take_damage"):
+        hit.get_parent().take_damage(weapon_damage)
 
 func take_damage(amount: float) -> void:
     if health <= 0.0:
