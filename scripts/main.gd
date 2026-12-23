@@ -9,6 +9,8 @@ const NPC_SCRIPT := preload("res://scripts/npc_dialogue.gd")
 const BODYGUARD_SCRIPT := preload("res://scripts/bodyguard.gd")
 const CITY_SCRIPT := preload("res://scripts/city_atmosphere.gd")
 const PHONE_SCRIPT := preload("res://scripts/president_phone.gd")
+const AUDIO_SCRIPT := preload("res://scripts/audio_asset_manager.gd")
+const INTERIOR_SCRIPT := preload("res://scripts/interior_system.gd")
 var player
 var hud
 var motorcade
@@ -37,8 +39,13 @@ var mission_hostages: Array[Node3D] = []
 var city_system: Node3D
 var phone
 var nearest_mission_enemy: Node3D
+var audio_system: Node
+var interior_system: Node3D
 func _ready() -> void:
     _make_world()
+    audio_system = Node.new()
+    audio_system.set_script(AUDIO_SCRIPT)
+    add_child(audio_system)
     player = PLAYER_SCENE.instantiate()
     player.position = Vector3(0,0.1,29.5)
     add_child(player)
@@ -76,6 +83,11 @@ func _ready() -> void:
     _spawn_dialogue_npcs()
     _spawn_bodyguards()
     _spawn_motorcade()
+    interior_system = Node3D.new()
+    interior_system.name = "InteriorSystem"
+    interior_system.set_script(INTERIOR_SCRIPT)
+    add_child(interior_system)
+    interior_system.setup(motorcade.limo)
     _spawn_personal_car()
     _spawn_cinematic_camera()
     _load_game()
@@ -376,19 +388,14 @@ func _on_vehicle_interact() -> void:
         return
     if is_in_limo:
         is_in_limo = false
-        player.visible = true
-        player.global_position = motorcade.limo.global_position + Vector3(2.5,0.1,0)
-        player.camera.current = true
-        player.set_control_enabled(true)
+        interior_system.exit_limo(player)
         hud.show_vehicle_interact(false,false)
         hud.set_objective("Вы вышли из лимузина.")
     elif player.global_position.distance_to(motorcade.limo.global_position) <= 4.5:
         is_in_limo = true
-        player.global_position = motorcade.limo.global_position + Vector3(0,0.1,0)
-        player.visible = false
-        player.set_control_enabled(false)
+        interior_system.enter_limo(player)
         hud.show_vehicle_interact(true,true)
-        hud.set_objective("Вы в лимузине. Откройте миникарту и выберите точку или поставьте метку.")
+        hud.set_objective("Вы в салоне лимузина. Миникарта доступна для выбора маршрута.")
 
 func _save_game() -> void:
     var config := ConfigFile.new()
@@ -504,6 +511,11 @@ func _remove_emergency_checkpoints() -> void:
     hud.set_objective("Чрезвычайное положение отменено. Блокпосты МВД свёрнуты.")
 
 func _on_interact(building_title: String) -> void:
+    if is_instance_valid(interior_system) and interior_system.enter_building(building_title,player):
+        if is_instance_valid(audio_system):
+            audio_system.play_sfx("door")
+        hud.set_objective("Вы вошли: "+building_title+". Осмотрите помещение и нажмите «ВЫЙТИ ИЗ ЗДАНИЯ».")
+        return
     if active_operation == "arrest" and is_instance_valid(nearest_mission_enemy) and player.global_position.distance_to(nearest_mission_enemy.global_position) <= 4.5:
         if nearest_mission_enemy.has_method("arrest") and nearest_mission_enemy.call("arrest"):
             _finish_operation(true)
