@@ -65,3 +65,11 @@ must be measured on target devices.
 - Added an Editor initializer to create the Novograd scene, register it in Build Settings and set Android landscape defaults.
 
 This remains a greybox/procedural prototype. It has not yet been imported or compiled by Unity Editor; visual quality and touch behavior require device testing.
+
+
+## Art pipeline update — 2.1
+The visible primitive city/player generation has been removed. The project now provides Editor importers for authored CC0 assets:
+- Community Core Stack City 01: complete authored city scenes, FBX architecture/roads/vehicles, prefabs, materials and textures.
+- Quaternius Universal Base Characters: full-body humanoid FBX models, texture maps, Humanoid rig setup and a skinned player prefab.
+
+The city pack is stylized rather than photorealistic, but uses authored meshes and prefabs. More realistic custom vehicle, uniform, weapon and architecture assets remain a later art pass. The importers have been committed but still require execution and validation in Unity Editor.
