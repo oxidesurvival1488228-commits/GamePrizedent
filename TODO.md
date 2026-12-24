@@ -11,8 +11,9 @@
 - [ГОТОВО] ThirdPersonMobileController: движение, гравитация, бег, клавиатура и параметр скорости Animator.
 - [ГОТОВО] Импорт Quaternius Universal Animation Library (CC0), Humanoid retarget и Blend Tree Idle/Walk/Sprint.
 - [ГОТОВО] ThirdPersonCameraRig с плавным follow и плечевым смещением.
+- [ГОТОВО] Kenney luxury SUV prefab с Rigidbody, BoxCollider, камерой, входом/выходом и мобильным управлением.
 - [ГОТОВО] LandscapeMobileHUD: сенсорное движение, бег и свайп камеры.
-- [ГОТОВО] UnityProjectPipeline: аудит сцены, prefab, skinned mesh, Humanoid controller, UAL assets, URP, Input System, Android ID и Build Settings; Android build method.
+- [ГОТОВО] UnityProjectPipeline: аудит сцены, prefab, skinned mesh, Humanoid controller, UAL assets, SUV, URP, Input System, Android ID и Build Settings; Android build method.
 - [ГОТОВО] Документация источников ассетов и ограничений миграции.
 
 ### Требует фактического запуска в Unity
@@ -21,13 +22,14 @@
 - [НЕ ПРОВЕРЕНО] Запустить импортёр CC0 City Stack и проверить сцену, материалы, коллизии и масштаб.
 - [НЕ ПРОВЕРЕНО] Запустить импортёр Quaternius и проверить текстуры, Humanoid avatar, prefab и spawn point.
 - [НЕ ПРОВЕРЕНО] Запустить Unity Project Audit; устранить все ошибки отчёта.
-- [НЕ ПРОВЕРЕНО] Проверить камеру, сенсорное управление, HUD и ориентацию на Android.
+- [НЕ ПРОВЕРЕНО] Проверить камеру, сенсорное управление, HUD, посадку/выход и поведение SUV на Android.
 - [НЕ СДЕЛАНО] Собрать APK и установить на физическое Android-устройство.
 
 ### Следующие игровые системы
 - [НЕ ПРОВЕРЕНО] Проверить в Unity Editor retarget Humanoid клипов Idle/Walk/Sprint, плавность Blend Tree и root-motion.
 - [НЕ СДЕЛАНО] Сделать полноценный Canvas UI вместо IMGUI-прототипа.
-- [НЕ СДЕЛАНО] Разработать vehicle prefabs, физику, управление, посадку/выход и автомобиль Президента.
+- [ЗАГЛУШКА] Один президентский SUV и базовая физика/посадка подготовлены в коде; нужны проверка масштаба, коллизий, подвески, колёс и дорожного поведения.
+- [НЕ СДЕЛАНО] Полноценный автопарк, несколько классов транспорта, пассажиры и продвинутый vehicle physics.
 - [НЕ СДЕЛАНО] Разместить транспорт и игровые точки интереса в городе; настроить навигацию и коллизии.
 - [НЕ СДЕЛАНО] Перенести NPC, диалоги, охрану и поведение прохожих.
 - [НЕ СДЕЛАНО] Перенести президентский терминал, 20 указов, рейтинг, журнал, телефон и сохранения.
