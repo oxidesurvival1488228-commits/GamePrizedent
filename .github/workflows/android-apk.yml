@@ -25,7 +25,7 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-34 build-tools;34.0.0 cmake;3.10.2.4988404 ndk;23.2.8568313"
+          packages: "platform-tools platforms;android-33 build-tools;33.0.2 cmake;3.10.2.4988404 ndk;23.2.8568313"
 
       - name: Configure Android SDK environment
         run: |
@@ -38,6 +38,15 @@ jobs:
           version: 4.2.2
           use-dotnet: false
           include-templates: true
+
+      - name: Inspect Android toolchain configuration
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/platforms"
+          ls -la "$ANDROID_HOME/build-tools"
+          ls -la "$ANDROID_HOME/ndk"
+          cat "$HOME/.config/godot/editor_settings-4.tres" || true
 
       - name: Configure Godot Android export settings
         run: |
