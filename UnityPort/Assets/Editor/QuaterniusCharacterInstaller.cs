@@ -144,8 +144,10 @@ namespace IronMandate.Editor
             UnityEngine.Object.DestroyImmediate(playerRoot);
 
             var scene = SceneManager.GetActiveScene();
-            if (!scene.IsValid() || !scene.isLoaded)
-                throw new InvalidOperationException("Open the imported Novograd city scene before importing the character.");
+            if (!scene.IsValid() || !scene.isLoaded ||
+                !scene.path.Contains("CommunityCoreCity01"))
+                throw new InvalidOperationException(
+                    "First run IRON MANDATE → Install CC0 City Assets and keep the imported city scene open.");
 
             GameObject scenePlayer = (GameObject)PrefabUtility.InstantiatePrefab(
                 AssetDatabase.LoadAssetAtPath<GameObject>(prefabFolder + "/Player_President_Male.prefab"));
