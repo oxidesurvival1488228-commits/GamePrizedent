@@ -30,9 +30,9 @@
 3. No LOD or Android device profiling is present. The 60 FPS setting is a cap, not evidence that a mid-range phone sustains 30–60 FPS.
 4. Dynamic UI and scene construction can still expose layout, focus, camera, collision or signal-order issues during interactive testing.
 5. The Godot CI checks import and a short headless main-scene startup only; it does not exercise every gameplay branch, touch input, long-running operations, save/restore, lighting transitions or APK installation.
-6. Android export preset exists, but no configured signing keystore or verified package identity is included. No APK was built.
+6. A debug APK was successfully exported by GitHub Actions and uploaded as an artifact. It uses a temporary CI debug keystore and package id com.ironmandate.game; no release keystore is configured.
 
-## Review notes
+## Android build verification\n- GitHub Actions run #51506142071 completed successfully.\n- Godot 4.2.2 imported the project, started the main scene headlessly and exported a non-empty ARM64 debug APK.\n- Artifact name: `IRON-MANDATE-Android-APK`; archive size: 21,648,472 bytes; retention: 30 days.\n- Android build dependencies: Java 17, Android platform 33, Build Tools 33.0.2, NDK 23.2.8568313, CMake 3.10.2.4988404.\n- APK has not been installed or tested on a physical Android device.\n\n## Review notes
 - No empty `pass` function bodies were found in the reviewed GDScript files.
 - All explicit model scene paths in `AssetModelLoader.MODEL_FILES` correspond to the 17 in-repository low-poly scenes.
 - The 10 optional audio paths and two optional texture paths above are the known unresolved external asset references.
