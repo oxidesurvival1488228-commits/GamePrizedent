@@ -139,7 +139,7 @@ namespace IronMandate.UI
             if (vehicleInteraction != null && vehicleInteraction.CanInteract)
             {
                 string action = vehicleInteraction.IsDriving ? "ВЫЙТИ ИЗ АВТО" : "СЕСТЬ В АВТО";
-                if (GUI.Button(new Rect(width - 240, height - 202, 204, 72), action, vehicleStyle))
+                if (GUI.Button(new Rect(width - 240, height - 300, 204, 72), action, vehicleStyle))
                     vehicleInteraction.Interact();
             }
             GUI.Box(new Rect(width - 370, 18, 340, 42),
