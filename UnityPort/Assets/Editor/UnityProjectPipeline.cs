@@ -108,6 +108,18 @@ namespace IronMandate.Editor
                 PlayerSettings.defaultInterfaceOrientation == UIOrientation.LandscapeLeft ||
                 PlayerSettings.defaultInterfaceOrientation == UIOrientation.LandscapeRight,
                 "Set the default interface orientation to Landscape.");
+            result.Check("Android ARM64 architecture enabled",
+                (PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64) != 0,
+                "Enable ARM64 in Android Player Settings.");
+            result.Check("Android IL2CPP scripting backend configured",
+                PlayerSettings.GetScriptingBackend(BuildTargetGroup.Android) == ScriptingImplementation.IL2CPP,
+                "Set the Android scripting backend to IL2CPP.");
+            result.Check("Android minimum API level is supported",
+                PlayerSettings.Android.minSdkVersion >= AndroidSdkVersions.AndroidApiLevel25,
+                "Set the Android minimum API level to 25 or higher.");
+            result.Check("Android output configured as APK",
+                !EditorUserBuildSettings.buildAppBundle,
+                "Disable Build App Bundle to produce an APK.");
 
             return result;
         }
@@ -166,6 +178,10 @@ namespace IronMandate.Editor
                 result.Check("Player prefab uses a skinned character mesh",
                     prefab.GetComponentInChildren<SkinnedMeshRenderer>(true) != null,
                     "Reimport the rigged humanoid FBX; do not replace it with primitive geometry.");
+                Animator animator = prefab.GetComponentInChildren<Animator>(true);
+                result.Check("Player prefab has a valid Humanoid Avatar",
+                    animator != null && animator.avatar != null && animator.avatar.isValid,
+                    "Re-run the Quaternius importer and assign its Humanoid Avatar.");
             }
             catch (Exception exception)
             {
