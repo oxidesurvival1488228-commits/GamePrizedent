@@ -23,7 +23,8 @@ namespace IronMandate.Editor
         private const string PlayerPrefab = "Assets/Prefabs/Player/Player_President_Male.prefab";
         private const string CharacterModel = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Models/Superhero_Male_FullBody.fbx";
         private const string CharacterMaterial = "Assets/Materials/Characters/M_Quaternius_President.mat";
-        private static string OutputPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android", "IRON-MANDATE.apk"));\n        private static string AuditReportPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Reports", "project-audit.txt"));
+        private static string OutputPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android", "IRON-MANDATE.apk"));
+        private static string AuditReportPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Reports", "project-audit.txt"));
 
         [MenuItem("IRON MANDATE/Quality/Run Project Audit")]
         public static void RunProjectAudit()
@@ -188,9 +189,8 @@ namespace IronMandate.Editor
 
         private static string WriteAuditReport(AuditResult result)
         {
-            const string folder = "Builds/Reports";
-            Directory.CreateDirectory(folder);
-            string path = folder + "/project-audit.txt";
+            string path = AuditReportPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllText(path, result.ToString(), new UTF8Encoding(false));
             Debug.Log("IRON MANDATE audit: " + result.Errors + " error(s), " +
                 result.Warnings + " warning(s). Report: " + path);
