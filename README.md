@@ -16,6 +16,8 @@
 - Импортёр Quaternius Universal Animation Library: Humanoid clips Idle/Walk/Sprint и Blend Tree контроллер.
 - Third-person mobile controller: CharacterController, движение, бег, гравитация и управление камерой.
 - Third-person camera rig с плечевым смещением и плавным следованием.
+- Quaternius UAL1 Humanoid Blend Tree: Idle/Walk/Sprint.
+- Первое управляемое транспортное средство: Kenney luxury SUV prefab, Rigidbody-контроллер, вход/выход и мобильная кнопка взаимодействия.
 - Landscape HUD: экранные кнопки движения, бег и свайп для поворота камеры.
 - Unity Project Pipeline: аудит сцены, prefab, skinned mesh, URP, Android package ID и Build Settings; отдельная команда Android APK build.
 - Документация по источникам ассетов, лицензиям и миграции.
@@ -38,6 +40,7 @@
 - Удержание и перемещение пальца в левой зоне — движение виртуальным стиком.
 - Свайп в правой половине экрана — поворот камеры.
 - Удержание нижней правой зоны — бег.
+- Подойдите к SUV и нажмите «СЕСТЬ В АВТО»; левая зона управляет газом/реверсом и рулём, правая — камерой; кнопка меняется на «ВЫЙТИ ИЗ АВТО».
 - В Editor: WASD/стрелки, Shift и движение мыши при зажатой правой кнопке.
 - В Unity Editor доступно управление клавиатурой и мышью.
 
