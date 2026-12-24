@@ -33,10 +33,13 @@ namespace IronMandate.Editor
                 EditorSceneManager.SaveScene(scene, ScenePath);
             }
 
-            EditorBuildSettings.scenes = new[]
+            if (EditorBuildSettings.scenes == null || EditorBuildSettings.scenes.Length == 0)
             {
-                new EditorBuildSettingsScene(ScenePath, true)
-            };
+                EditorBuildSettings.scenes = new[]
+                {
+                    new EditorBuildSettingsScene(ScenePath, true)
+                };
+            }
 
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.allowedAutorotateToPortrait = false;
