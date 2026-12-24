@@ -16,7 +16,6 @@
 - Импортёр Quaternius Universal Animation Library: Humanoid clips Idle/Walk/Sprint и Blend Tree контроллер.
 - Third-person mobile controller: CharacterController, движение, бег, гравитация и управление камерой.
 - Third-person camera rig с плечевым смещением и плавным следованием.
-- Quaternius UAL1 Humanoid Blend Tree: Idle/Walk/Sprint.
 - Первое управляемое транспортное средство: Kenney luxury SUV prefab, Rigidbody-контроллер, вход/выход и мобильная кнопка взаимодействия.
 - Landscape HUD: экранные кнопки движения, бег и свайп для поворота камеры.
 - Unity Project Pipeline: аудит сцены, prefab, skinned mesh, URP, Android package ID и Build Settings; отдельная команда Android APK build.
@@ -29,7 +28,7 @@
 1. Склонируйте репозиторий и откройте папку UnityPort через Unity Hub.
 2. Дождитесь импорта пакетов и компиляции Editor-скриптов.
 3. В меню Unity выберите **IRON MANDATE → Install CC0 City Assets (90 MB)**. Дождитесь окончания загрузки и импорта городской сцены.
-4. Не закрывая импортированную городскую сцену, выберите **IRON MANDATE → Import CC0 Humanoid Characters**. Дождитесь создания FBX, материалов, prefab игрока и playable-сцены.
+4. Не закрывая импортированную городскую сцену, выберите **IRON MANDATE → Import CC0 Humanoid Characters**. Дождитесь создания FBX, материалов, анимаций Idle/Walk/Sprint, prefab игрока, SUV и playable-сцены.
 5. Запустите **IRON MANDATE → Quality → Run Project Audit**. Отчёт сохраняется в Builds/Reports/project-audit.txt.
 6. Исправьте все [FAIL] в отчёте. Затем откройте Assets/Scenes/Novograd_Playable.unity и проверьте сцену вручную.
 
