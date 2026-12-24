@@ -3,7 +3,7 @@ extends CharacterBody3D
 const MODEL_LOADER := preload("res://scripts/asset_model_loader.gd")
 enum State { PATROL, CHASE, ATTACK, COVER, DEAD }
 enum EnemyType { SHOOTER, RUNNER, HEAVY }
-@export_enum("Стрелок","Бегун","Тяжёлый") var enemy_type := EnemyType.SHOOTER
+@export_enum("Стрелок:0","Бегун:1","Тяжёлый:2") var enemy_type: int = EnemyType.SHOOTER
 
 @export var max_health := 60.0
 @export var move_speed := 2.4
