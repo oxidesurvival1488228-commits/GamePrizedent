@@ -21,8 +21,8 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         run: |
-          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ] || { [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; }; then
-            echo "::error::Configure UNITY_EMAIL and UNITY_PASSWORD plus UNITY_LICENSE (Personal) or UNITY_SERIAL (Pro/Plus) in repository Actions secrets."
+          if [ -z "$UNITY_LICENSE" ] && { [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ] || [ -z "$UNITY_SERIAL" ]; }; then
+            echo "::error::Configure UNITY_LICENSE (Personal) or UNITY_EMAIL, UNITY_PASSWORD and UNITY_SERIAL (Pro/Plus) in repository Actions secrets."
             exit 1
           fi
 
