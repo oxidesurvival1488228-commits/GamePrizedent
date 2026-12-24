@@ -22,6 +22,7 @@ namespace IronMandate.Player
 
         public Transform CameraAnchor => cameraAnchor;
         public bool IsOccupied => driver != null;
+        public bool HasRequiredAnchors => seatAnchor != null && cameraAnchor != null;
         public float CurrentSpeedKmh => body != null ? body.velocity.magnitude * 3.6f : 0f;
 
         private void Awake()
