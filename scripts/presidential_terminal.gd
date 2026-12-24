@@ -51,7 +51,7 @@ func _build() -> void:
     icon_grid.columns = 2
     icon_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
     desktop.add_child(icon_grid)
-    for entry in ["Указы","Сводка","Журнал","Настройки"]:
+    for entry in ["Указы","Активные указы","Сводка","Журнал","Настройки"]:
         var icon := Button.new()
         icon.text = "▣\n"+entry
         icon.custom_minimum_size = Vector2(220,120)
@@ -155,7 +155,8 @@ func _on_document_signed(data: Dictionary) -> void:
     if selected.is_empty():
         return
     var d: Dictionary = selected.duplicate(true)
-    if d.id == "emergency" and "emergency" in active_decrees:
+    if str(d.id) in active_decrees:
+        status.text = "Этот указ уже действует или был подписан ранее."
         return
     rating = clampi(rating + int(d.rating),0,100)
     city_order = clampi(city_order + int(d.order),0,100)
@@ -179,6 +180,27 @@ func _navigate(page: String) -> void:
     if page == "Указы":
         category = "Все"
         _refresh()
+    elif page == "Активные указы":
+        for child in list_box.get_children():
+            child.queue_free()
+        if active_decrees.is_empty():
+            var empty_label := Label.new()
+            empty_label.text = "Активных указов нет."
+            list_box.add_child(empty_label)
+        else:
+            for decree_id in active_decrees:
+                for decree in CATALOG.DECREES:
+                    if str(decree.id) == decree_id:
+                        var active_label := Label.new()
+                        active_label.text = "ДЕЙСТВУЕТ: " + str(decree.name)
+                        list_box.add_child(active_label)
+                        break
+        if "emergency" in active_decrees:
+            var cancel := Button.new()
+            cancel.text = "ОТМЕНИТЬ ЧРЕЗВЫЧАЙНОЕ ПОЛОЖЕНИЕ"
+            cancel.pressed.connect(_cancel_emergency)
+            list_box.add_child(cancel)
+        detail.text = "АКТИВНЫЕ УКАЗЫ\\nПовторное подписание одного и того же указа не допускается. Чрезвычайное положение можно отменить отдельной командой."
     elif page == "Сводка" or page == "Настройки":
         for child in list_box.get_children():
             child.queue_free()
@@ -188,6 +210,8 @@ func _navigate(page: String) -> void:
             child.queue_free()
         detail.text = "ЖУРНАЛ ПОДПИСАНИЯ\n%s" % ("\n".join(decree_log) if not decree_log.is_empty() else "Подписанных указов пока нет.")
 func _cancel_emergency() -> void:
+    if not active_decrees.has("emergency"):
+        return
     active_decrees.erase("emergency")
     city_order = clampi(city_order+2,0,100)
     decree_log.append("%02d. Чрезвычайное положение — отменено" % (decree_log.size()+1))
