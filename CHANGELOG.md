@@ -3,6 +3,10 @@
 ## [2.2.0-unity-quality-pipeline] — 2026-12-24
 - Добавлен UnityProjectPipeline.cs: аудит playable-сцены, player prefab, SkinnedMeshRenderer, URP, Android package ID и Build Settings.
 - Добавлена автоматизированная Android-сборка через BuildPipeline.BuildPlayer; сборка останавливается при ошибках аудита или отсутствии Android Build Support.
+- В сборку настроены ARM64, IL2CPP, APK (не AAB) и Android API 25 как минимальная версия.
+- Мобильный ввод переведён на Unity Input System: виртуальная зона движения, отдельный свайп камеры и удержание бега.
+- Импортёр персонажей получил staging-загрузку, контроль Humanoid Avatar/SkinnedMeshRenderer, защиту от частичных файлов и повторного дублирования игрока.
+- Добавлен .gitignore для Library, Temp, Builds и прочих генерируемых файлов Unity/Godot.
 - Отчёт аудита сохраняется в Builds/Reports/project-audit.txt.
 - README и TODO переписаны с Unity 6.3.11f1 как текущей версией проекта; старый Godot-проект обозначен как legacy.
 - Важно: Unity Editor, импортёры ассетов, аудит, компиляция и APK в этой итерации не запускались. Никакая успешная сборка не заявляется.
