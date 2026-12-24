@@ -1,0 +1,28 @@
+# Unity generated data
+UnityPort/Library/
+UnityPort/Temp/
+UnityPort/Obj/
+UnityPort/Build/
+UnityPort/Builds/
+UnityPort/Logs/
+UnityPort/UserSettings/
+UnityPort/MemoryCaptures/
+UnityPort/Recordings/
+UnityPort/.vs/
+
+# Godot generated data
+.godot/
+.import/
+
+# IDE and operating system files
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+*.csproj
+*.sln
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
