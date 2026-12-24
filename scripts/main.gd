@@ -28,6 +28,7 @@ var save_path := "user://iron_mandate.cfg"
 var save_clock := 0.0
 var terminal_open := false
 var terminal_instance
+var saved_terminal_data: Dictionary = {}
 var government_desk: Node3D
 var terminal_camera: Camera3D
 var nearest_npc
@@ -438,6 +439,10 @@ func _save_game() -> void:
     config.set_value("player","position",saved_position)
     config.set_value("game","rating",hud.current_rating)
     config.set_value("game","location",current_location)
+    if is_instance_valid(terminal_instance):
+        saved_terminal_data = terminal_instance.get_persistent_state()
+    if not saved_terminal_data.is_empty():
+        config.set_value("terminal","state",saved_terminal_data)
     config.save(save_path)
 
 func _load_game() -> void:
@@ -447,6 +452,11 @@ func _load_game() -> void:
     player.global_position = config.get_value("player","position",player.global_position)
     hud.current_rating = clampi(int(config.get_value("game","rating",hud.current_rating)),0,100)
     current_location = str(config.get_value("game","location",current_location))
+    var stored_terminal: Variant = config.get_value("terminal","state",{})
+    if stored_terminal is Dictionary:
+        saved_terminal_data = stored_terminal
+        if saved_terminal_data.has("rating"):
+            hud.current_rating = clampi(int(saved_terminal_data.rating),0,100)
     hud.update_health(player.health,player.max_health)
     hud.set_objective("Сохранение загружено. Подойдите к лимузину для посадки.")
 
@@ -468,6 +478,9 @@ func _on_desk_pressed() -> void:
     terminal_instance = CanvasLayer.new()
     terminal_instance.set_script(TERMINAL_SCRIPT)
     terminal_instance.rating = hud.current_rating
+    if not saved_terminal_data.is_empty():
+        terminal_instance.apply_persistent_state(saved_terminal_data)
+        hud.current_rating = terminal_instance.rating
     add_child(terminal_instance)
     terminal_instance.decree_signed.connect(_on_terminal_decree_signed)
     terminal_instance.terminal_closed.connect(_on_terminal_closed)
