@@ -213,7 +213,9 @@ func _cancel_emergency() -> void:
     if not active_decrees.has("emergency"):
         return
     active_decrees.erase("emergency")
+    rating = clampi(rating+1,0,100)
     city_order = clampi(city_order+2,0,100)
+    organization_reputation["МВД"] = clampi(int(organization_reputation.get("МВД",50))+2,0,100)
     decree_log.append("%02d. Чрезвычайное положение — отменено" % (decree_log.size()+1))
     decree_signed.emit({"id":"cancel_emergency","name":"Отмена чрезвычайного положения","category":"Безопасность","rating":1,"order":2,"org":"МВД","reputation":2})
     _navigate("Активные указы")
