@@ -9,6 +9,34 @@ namespace IronMandate.UI
         private GUIStyle labelStyle;
         private GUIStyle buttonStyle;
         private bool sprint;
+        private int lookFingerId = -1;
+        private Vector2 lastLookPosition;
+
+        private void Update()
+        {
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch touch = Input.GetTouch(i);
+                if (touch.phase == TouchPhase.Began && touch.position.x > Screen.width * 0.48f)
+                {
+                    lookFingerId = touch.fingerId;
+                    lastLookPosition = touch.position;
+                }
+                else if (touch.fingerId == lookFingerId)
+                {
+                    if (touch.phase == TouchPhase.Moved)
+                    {
+                        Vector2 delta = touch.position - lastLookPosition;
+                        ThirdPersonMobileController.LookInput += delta * 0.012f;
+                        lastLookPosition = touch.position;
+                    }
+                    else if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                    {
+                        lookFingerId = -1;
+                    }
+                }
+            }
+        }
 
         private void Awake()
         {
