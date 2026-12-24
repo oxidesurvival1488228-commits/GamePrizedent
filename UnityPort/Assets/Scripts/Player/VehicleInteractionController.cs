@@ -21,6 +21,7 @@ namespace IronMandate.Player
 
         public bool IsDriving => currentVehicle != null;
         public bool CanInteract => IsDriving || nearbyVehicle != null;
+        public VehicleController ActiveVehicle => currentVehicle;
 
         private void Awake()
         {
