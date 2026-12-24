@@ -86,7 +86,11 @@ namespace IronMandate.Editor
                 PlayerSettings.allowedAutorotateToLandscapeLeft = true;
                 PlayerSettings.allowedAutorotateToLandscapeRight = true;
                 PlayerSettings.productName = "IRON MANDATE";
-                PlayerSettings.bundleVersion = "2.1.0";
+                PlayerSettings.bundleVersion = "2.2.0";
+                PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.ironmandate.veloria");
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+                PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
+                PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
 
                 EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
                 Debug.Log("CC0 city environment imported. Novograd now uses authored meshes, prefabs and textures.");
