@@ -40,6 +40,7 @@ namespace IronMandate.Editor
                     "\nСм. Console и отчёт: " + reportPath, "OK");
         }
 
+        [MenuItem("IRON MANDATE/Quality/Build Android APK")]
         public static void BuildAndroid()
         {
             AuditResult audit = AuditProject();
