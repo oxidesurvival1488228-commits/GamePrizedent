@@ -55,6 +55,7 @@ namespace IronMandate.UI
 
         private void OnGUI()
         {
+            EnsureStyles();
             float scale = Mathf.Clamp(Screen.height / 720f, 0.8f, 1.5f);
             Matrix4x4 old = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one * scale);
