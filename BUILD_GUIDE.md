@@ -5,7 +5,7 @@
 - Android Build Support, Android SDK & NDK Tools и OpenJDK, установленные через Unity Hub.
 - Импортированные городская сцена и Quaternius humanoid assets.
 - Editor setup автоматически включает Input System Package (New); при первом импорте Unity может запросить перезапуск Editor.
-- Для GitHub Actions: секреты UNITY_EMAIL, UNITY_PASSWORD и UNITY_LICENSE (Personal) либо UNITY_SERIAL (Pro/Plus).
+- Для GitHub Actions: секреты UNITY_LICENSE (Personal) либо UNITY_EMAIL, UNITY_PASSWORD и UNITY_SERIAL (Pro/Plus).
 
 ## Подготовка проекта
 1. Откройте UnityPort в Unity Hub и дождитесь импорта пакетов. Editor setup автоматически включает Active Input System; после первого запуска перезапустите Editor, если Unity запросит это.
