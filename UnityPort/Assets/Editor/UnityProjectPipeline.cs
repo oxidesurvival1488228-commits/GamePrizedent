@@ -93,9 +93,22 @@ namespace IronMandate.Editor
             result.Check("CC0 locomotion animation library exists",
                 AssetDatabase.LoadAssetAtPath<GameObject>(AnimationLibrary) != null,
                 "Re-run the character importer to fetch the Quaternius Universal Animation Library.");
+            AnimatorController locomotion = AssetDatabase.LoadAssetAtPath<AnimatorController>(LocomotionController);
             result.Check("President locomotion Animator Controller exists",
-                AssetDatabase.LoadAssetAtPath<AnimatorController>(LocomotionController) != null,
+                locomotion != null,
                 "Re-run the character importer to build the Idle/Walk/Sprint blend tree.");
+            bool hasLocomotionBlendTree = false;
+            if (locomotion != null)
+            {
+                foreach (ChildAnimatorState child in locomotion.layers[0].stateMachine.states)
+                {
+                    if (child.state.motion is BlendTree tree && tree.children.Length >= 3)
+                        hasLocomotionBlendTree = true;
+                }
+            }
+            result.Check("Animator Controller contains three-way locomotion Blend Tree",
+                hasLocomotionBlendTree,
+                "The controller must contain Idle, Walk and Sprint motion children.");
 
             var pipeline = GraphicsSettings.defaultRenderPipeline;
             result.Check("URP render pipeline assigned", pipeline != null &&
