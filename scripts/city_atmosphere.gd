@@ -168,8 +168,8 @@ func _build_districts() -> void:
         building.add_child(collision)
         add_child(building)
 func _build_lamps() -> void:
-    for x in [-31.0,31.0]:
-        for z in [-30.0,20.0]:
+    for x in [-31.0,0.0,31.0]:
+        for z in [-30.0]:
             var pole := MeshInstance3D.new()
             var mesh := CylinderMesh.new()
             mesh.top_radius = 0.07
@@ -183,6 +183,7 @@ func _build_lamps() -> void:
             light.light_color = Color(1.0,0.82,0.58)
             light.light_energy = 0.0
             light.omni_range = 9.0
+            light.shadow_enabled = false
             add_child(light)
             night_lamps.append(light)
 func _build_weather() -> void:
