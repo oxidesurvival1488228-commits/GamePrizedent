@@ -168,7 +168,7 @@ func _build_districts() -> void:
         building.add_child(collision)
         add_child(building)
 func _build_lamps() -> void:
-    for x in [-31.0,0.0,31.0]:
+    for x in [-31.0,31.0]:
         for z in [-30.0,20.0]:
             var pole := MeshInstance3D.new()
             var mesh := CylinderMesh.new()
