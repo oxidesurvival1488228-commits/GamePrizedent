@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [2.2.0-unity-quality-pipeline] — 2026-12-24
+- Добавлен UnityProjectPipeline.cs: аудит playable-сцены, player prefab, SkinnedMeshRenderer, URP, Android package ID и Build Settings.
+- Добавлена автоматизированная Android-сборка через BuildPipeline.BuildPlayer; сборка останавливается при ошибках аудита или отсутствии Android Build Support.
+- Отчёт аудита сохраняется в Builds/Reports/project-audit.txt.
+- README и TODO переписаны с Unity 6.3.11f1 как текущей версией проекта; старый Godot-проект обозначен как legacy.
+- Важно: Unity Editor, импортёры ассетов, аудит, компиляция и APK в этой итерации не запускались. Никакая успешная сборка не заявляется.
+
+
 ## [1.1.0-graphics-audio-interiors] — 2026-12-23
 - Добавлены CC0-манифест с проверяемыми источниками и фиксированными путями импорта звуков, моделей и PBR-текстур; сами бинарные ассеты в Git не загружались.
 - Добавлен audio asset manager с AudioStreamPlayer для шагов, бега, выстрела, перезарядки, сирены, дождя, эмбиента, UI и печати; без файла звук остаётся молчащим, без синтезированных подмен.
