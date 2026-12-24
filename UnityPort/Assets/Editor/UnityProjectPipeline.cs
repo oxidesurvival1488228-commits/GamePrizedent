@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Text;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -23,6 +24,8 @@ namespace IronMandate.Editor
         private const string PlayerPrefab = "Assets/Prefabs/Player/Player_President_Male.prefab";
         private const string CharacterModel = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Models/Superhero_Male_FullBody.fbx";
         private const string CharacterMaterial = "Assets/Materials/Characters/M_Quaternius_President.mat";
+        private const string AnimationLibrary = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Animations/UAL1_Standard.fbx";
+        private const string LocomotionController = "Assets/Animations/Characters/AC_President_Locomotion.controller";
         private static string OutputPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android", "IRON-MANDATE.apk"));
         private static string AuditReportPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Reports", "project-audit.txt"));
 
@@ -52,6 +55,9 @@ namespace IronMandate.Editor
 
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
                 throw new BuildFailedException("Android Build Support is not installed in this Unity Editor.");
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
+                !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new BuildFailedException("Could not switch the active build target to Android.");
 
             EditorUserBuildSettings.buildAppBundle = false;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -84,6 +90,12 @@ namespace IronMandate.Editor
                 "The humanoid FBX must be imported into the project.");
             result.Check("Character material exists", AssetDatabase.LoadAssetAtPath<Material>(CharacterMaterial) != null,
                 "Re-run the character importer to generate the URP material.");
+            result.Check("CC0 locomotion animation library exists",
+                AssetDatabase.LoadAssetAtPath<GameObject>(AnimationLibrary) != null,
+                "Re-run the character importer to fetch the Quaternius Universal Animation Library.");
+            result.Check("President locomotion Animator Controller exists",
+                AssetDatabase.LoadAssetAtPath<AnimatorController>(LocomotionController) != null,
+                "Re-run the character importer to build the Idle/Walk/Sprint blend tree.");
 
             var pipeline = GraphicsSettings.defaultRenderPipeline;
             result.Check("URP render pipeline assigned", pipeline != null &&
@@ -115,7 +127,7 @@ namespace IronMandate.Editor
                 PlayerSettings.GetScriptingBackend(BuildTargetGroup.Android) == ScriptingImplementation.IL2CPP,
                 "Set the Android scripting backend to IL2CPP.");
             result.Check("Android minimum API level is supported",
-                PlayerSettings.Android.minSdkVersion >= AndroidSdkVersions.AndroidApiLevel25,
+                (int)PlayerSettings.Android.minSdkVersion >= (int)AndroidSdkVersions.AndroidApiLevel25,
                 "Set the Android minimum API level to 25 or higher.");
             result.Check("Android output configured as APK",
                 !EditorUserBuildSettings.buildAppBundle,
@@ -182,6 +194,10 @@ namespace IronMandate.Editor
                 result.Check("Player prefab has a valid Humanoid Avatar",
                     animator != null && animator.avatar != null && animator.avatar.isValid,
                     "Re-run the Quaternius importer and assign its Humanoid Avatar.");
+                result.Check("Player prefab has a locomotion Animator Controller",
+                    animator != null && animator.runtimeAnimatorController != null &&
+                    animator.runtimeAnimatorController.name == "AC_President_Locomotion",
+                    "Re-run the Quaternius importer and assign the locomotion controller.");
             }
             catch (Exception exception)
             {
