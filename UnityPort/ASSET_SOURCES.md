@@ -27,6 +27,14 @@ Gameplay collision primitives are allowed only as invisible colliders where need
 - The importer configures Humanoid rig import and creates a skinned player prefab with a URP material.
 - Source mirror used by the importer: https://github.com/zongjunlv/FPS/tree/43d750b81ba3b86033656fa281e8a6d59f37609d/Assets/ThirdParty/Quaternius/UniversalBaseCharacters. Pinned commit: 43d750b81ba3b86033656fa281e8a6d59f37609d (2026-09-30). The mirrored source includes the pack's license and source manifest.
 
+## Humanoid locomotion animations
+
+- Pack: Quaternius Universal Animation Library (UAL1, Standard FBX).
+- Official source: https://quaternius.com/packs/universalanimationlibrary.html
+- License: CC0, as stated by the upstream animation-library README; the downloaded README is retained beside the FBX.
+- Pinned mirror: https://github.com/guillaumeblanc/ozz-animation/tree/744eb9d99f606eda849acb0b1204f7a3dc20bca1/media/fbx/quaternius.
+- The importer extracts Idle_Loop, Walk_Loop and Sprint_Loop from the FBX, creates a Humanoid Animator Controller and blends the three clips from the movement speed parameter.
+
 ## Visual direction
 
 The first asset pass uses a cohesive stylized city kit rather than photoreal assets. It is a real authored mesh/prefab environment, not primitive geometry. Later art passes should replace or augment it with more realistic custom vehicles, government architecture, uniforms, weapons, and character outfits while preserving mobile budgets.
