@@ -22,6 +22,7 @@ namespace IronMandate.Editor
     {
         private const string PlayableScene = "Assets/Scenes/Novograd_Playable.unity";
         private const string PlayerPrefab = "Assets/Prefabs/Player/Player_President_Male.prefab";
+        private const string VehiclePrefab = "Assets/Prefabs/Vehicles/Vehicle_Presidential_SUV.prefab";
         private const string CharacterModel = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Models/Superhero_Male_FullBody.fbx";
         private const string CharacterMaterial = "Assets/Materials/Characters/M_Quaternius_President.mat";
         private const string AnimationLibrary = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Animations/UAL1_Standard.fbx";
@@ -86,6 +87,9 @@ namespace IronMandate.Editor
             result.Check("Playable scene exists", AssetDatabase.LoadAssetAtPath<SceneAsset>(PlayableScene) != null, "Run the city and character importers first.");
             result.Check("Player prefab exists", AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefab) != null,
                 "Run IRON MANDATE → Import CC0 Humanoid Characters.");
+            result.Check("Presidential SUV prefab exists",
+                AssetDatabase.LoadAssetAtPath<GameObject>(VehiclePrefab) != null,
+                "Run the character and vehicle importer after importing the city pack.");
             result.Check("Quaternius FBX exists", AssetDatabase.LoadAssetAtPath<GameObject>(CharacterModel) != null,
                 "The humanoid FBX must be imported into the project.");
             result.Check("Character material exists", AssetDatabase.LoadAssetAtPath<Material>(CharacterMaterial) != null,
@@ -168,6 +172,7 @@ namespace IronMandate.Editor
                 bool hasPlayer = false;
                 bool hasCamera = false;
                 bool hasHud = false;
+                bool hasVehicle = false;
                 foreach (GameObject root in roots)
                 {
                     if (root.GetComponentInChildren<ThirdPersonMobileController>(true) != null)
@@ -176,6 +181,8 @@ namespace IronMandate.Editor
                         hasCamera = true;
                     if (root.GetComponentInChildren<LandscapeMobileHUD>(true) != null)
                         hasHud = true;
+                    if (root.GetComponentInChildren<VehicleController>(true) != null)
+                        hasVehicle = true;
                 }
                 result.Check("Scene contains mobile third-person player", hasPlayer,
                     "Instantiate the player prefab into Novograd_Playable.");
@@ -183,6 +190,8 @@ namespace IronMandate.Editor
                     "Add the Main Camera with ThirdPersonCameraRig.");
                 result.Check("Scene contains landscape mobile HUD", hasHud,
                     "Add LandscapeMobileHUD to the playable scene.");
+                result.Check("Scene contains a drivable presidential SUV", hasVehicle,
+                    "Instantiate Vehicle_Presidential_SUV in the playable city scene.");
             }
             catch (Exception exception)
             {
@@ -204,6 +213,9 @@ namespace IronMandate.Editor
                 result.Check("Player prefab has mobile controller",
                     prefab.GetComponent<ThirdPersonMobileController>() != null,
                     "Add ThirdPersonMobileController to the player prefab root.");
+                result.Check("Player prefab has vehicle interaction",
+                    prefab.GetComponent<VehicleInteractionController>() != null,
+                    "Add VehicleInteractionController to the player prefab root.");
                 result.Check("Player prefab uses a skinned character mesh",
                     prefab.GetComponentInChildren<SkinnedMeshRenderer>(true) != null,
                     "Reimport the rigged humanoid FBX; do not replace it with primitive geometry.");
