@@ -1,0 +1,58 @@
+# IRON MANDATE — Unity migration
+
+## Direction
+
+The new implementation is being developed in Unity 6 with C# and URP.
+The existing Godot project remains intact as a reference and feature
+specification until the Unity version reaches feature parity.
+
+## Product requirements
+
+- Android-first, landscape-only presentation.
+- Third-person 3D open-world action / presidential-life simulation.
+- Republic of Veloria and the city of Novograd.
+- Presidential decrees, government reputation, public order and city rating.
+- Player health, weapons, ammunition and persistent player state.
+- Drivable vehicles, presidential motorcade and persistent vehicle transforms.
+- NPC roles: civilians, police, bodyguards and hostile actors.
+- Interiors: presidential vehicle, government buildings, police station and hospital.
+- Russian-language interface and content.
+
+## Visual target
+
+Use URP with a scalable mobile renderer:
+- improved PBR materials and consistent art direction;
+- baked lighting for static architecture where practical;
+- restrained real-time shadows and reflection usage;
+- LODs and occlusion culling for city assets;
+- GPU-friendly vegetation and repeated props;
+- quality tiers tuned on actual Android hardware.
+
+The target is a noticeably richer presentation than the previous
+primitive low-poly prototype, without sacrificing mobile stability.
+
+## Migration sequence
+
+1. Establish Unity project structure, packages and landscape platform policy.
+2. Build a playable third-person controller and mobile landscape HUD.
+3. Create a representative Novograd street block with improved materials,
+   lighting, collision and camera framing.
+4. Add vehicles and driving.
+5. Port NPC, combat, interaction and interior systems.
+6. Port presidential systems, decrees and save data.
+7. Add Android build automation, then validate APK on real devices.
+
+## Validation policy
+
+A script or project scaffold is not considered a playable build.
+Do not mark features complete until the Unity project imports, compiles,
+runs and the relevant gameplay has been exercised. Android performance
+must be measured on target devices.
+
+## Current status
+
+- Unity project foundation: in progress.
+- Landscape runtime policy: added.
+- Initial mobile quality defaults: added; device tuning pending.
+- Playable scene and gameplay systems: not yet ported.
+- Android APK: not yet built.
