@@ -246,8 +246,12 @@ namespace IronMandate.Editor
                     "Add a Rigidbody to the presidential SUV prefab.");
                 result.Check("SUV prefab has BoxCollider", vehiclePrefab.GetComponent<BoxCollider>() != null,
                     "Add an invisible BoxCollider to the presidential SUV prefab.");
-                result.Check("SUV prefab has VehicleController", vehiclePrefab.GetComponent<VehicleController>() != null,
+                VehicleController vehicleController = vehiclePrefab.GetComponent<VehicleController>();
+                result.Check("SUV prefab has VehicleController", vehicleController != null,
                     "Add VehicleController and assign the driver/camera anchors.");
+                result.Check("SUV prefab has driver and camera anchors",
+                    vehicleController != null && vehicleController.HasRequiredAnchors,
+                    "Assign DriverSeatAnchor and VehicleCameraAnchor in the vehicle prefab.");
                 result.Check("SUV prefab contains authored vehicle meshes",
                     vehiclePrefab.GetComponentInChildren<Renderer>(true) != null,
                     "Use the imported Kenney luxury SUV prefab as the visual child.");
