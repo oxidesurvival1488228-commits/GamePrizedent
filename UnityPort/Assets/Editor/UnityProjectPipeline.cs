@@ -23,7 +23,7 @@ namespace IronMandate.Editor
         private const string PlayerPrefab = "Assets/Prefabs/Player/Player_President_Male.prefab";
         private const string CharacterModel = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Models/Superhero_Male_FullBody.fbx";
         private const string CharacterMaterial = "Assets/Materials/Characters/M_Quaternius_President.mat";
-        private const string OutputPath = "Builds/Android/IRON-MANDATE.apk";
+        private static string OutputPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android", "IRON-MANDATE.apk"));
 
         [MenuItem("IRON MANDATE/Quality/Run Project Audit")]
         public static void RunProjectAudit()
@@ -75,7 +75,7 @@ namespace IronMandate.Editor
         private static AuditResult AuditProject()
         {
             var result = new AuditResult();
-            result.Check("Playable scene exists", File.Exists(PlayableScene), "Run the city and character importers first.");
+            result.Check("Playable scene exists", AssetDatabase.LoadAssetAtPath<SceneAsset>(PlayableScene) != null, "Run the city and character importers first.");
             result.Check("Player prefab exists", AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefab) != null,
                 "Run IRON MANDATE → Import CC0 Humanoid Characters.");
             result.Check("Quaternius FBX exists", AssetDatabase.LoadAssetAtPath<GameObject>(CharacterModel) != null,
