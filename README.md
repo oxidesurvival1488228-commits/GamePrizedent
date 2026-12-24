@@ -13,6 +13,7 @@
 - Unity project settings под Unity 6.3.11f1 и URP 17.3.0.
 - Импортёр CC0 City Stack: загрузка и установка исходного Unity-проекта города с сохранением .meta-файлов.
 - Импортёр Quaternius humanoid: FBX-модели, текстуры, Humanoid rig, URP-материал и prefab игрока.
+- Импортёр Quaternius Universal Animation Library: Humanoid clips Idle/Walk/Sprint и Blend Tree контроллер.
 - Third-person mobile controller: CharacterController, движение, бег, гравитация и управление камерой.
 - Third-person camera rig с плечевым смещением и плавным следованием.
 - Landscape HUD: экранные кнопки движения, бег и свайп для поворота камеры.
@@ -21,7 +22,7 @@
 
 ## Первый запуск Unity-порта
 
-Требуется Unity **6.3.11f1** с модулем Android Build Support (SDK/NDK и OpenJDK). В Player Settings → Other Settings → Active Input Handling должен быть включён **Input System Package (New)**.
+Требуется Unity **6.3.11f1** с модулем Android Build Support (SDK/NDK и OpenJDK). Editor setup включает Input System Package (New); после первого запуска перезапустите Editor, если Unity запросит это.
 
 1. Склонируйте репозиторий и откройте папку UnityPort через Unity Hub.
 2. Дождитесь импорта пакетов и компиляции Editor-скриптов.
@@ -40,7 +41,7 @@
 - В Editor: WASD/стрелки, Shift и движение мыши при зажатой правой кнопке.
 - В Unity Editor доступно управление клавиатурой и мышью.
 
-Текущая реализация HUD использует IMGUI как прототип. Финальный Canvas UI, полноценные анимации персонажа, vehicle controller, NPC AI, миссии и игровые системы из исходного Godot-прототипа ещё не перенесены в Unity.
+Текущая реализация HUD использует IMGUI как прототип. Контроллер персонажа подключает Blend Tree Idle/Walk/Sprint, но импорт и визуальная проверка клипов ещё не выполнены. Финальный Canvas UI, vehicle controller, NPC AI, миссии и игровые системы из исходного Godot-прототипа ещё не перенесены в Unity.
 
 ## Сборка Android APK
 
