@@ -150,8 +150,17 @@ namespace IronMandate.Editor
             if (model.GetComponentInChildren<SkinnedMeshRenderer>(true) == null)
                 throw new InvalidOperationException("The imported FBX contains no SkinnedMeshRenderer.");
 
-            Animator sourceAnimator = model.GetComponentInChildren<Animator>(true);
-            if (sourceAnimator == null || sourceAnimator.avatar == null || !sourceAnimator.avatar.isValid)
+            Avatar humanoidAvatar = null;
+            foreach (UnityEngine.Object subAsset in AssetDatabase.LoadAllAssetsAtPath(
+                TargetRoot + "Models/Superhero_Male_FullBody.fbx"))
+            {
+                if (subAsset is Avatar candidate && candidate.isValid)
+                {
+                    humanoidAvatar = candidate;
+                    break;
+                }
+            }
+            if (humanoidAvatar == null)
                 throw new InvalidOperationException("The FBX does not contain a valid Humanoid Avatar.");
 
             Material material = CreateCharacterMaterial();
@@ -176,8 +185,10 @@ namespace IronMandate.Editor
                 renderer.sharedMaterial = material;
 
             Animator animator = visual.GetComponentInChildren<Animator>(true);
-            if (animator != null)
-                animator.applyRootMotion = false;
+            if (animator == null)
+                animator = visual.AddComponent<Animator>();
+            animator.avatar = humanoidAvatar;
+            animator.applyRootMotion = false;
 
             var pivot = new GameObject("CameraPivot").transform;
             pivot.SetParent(playerRoot.transform, false);
