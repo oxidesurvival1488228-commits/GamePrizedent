@@ -51,9 +51,9 @@ namespace IronMandate.Editor
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
                 throw new BuildFailedException("Android Build Support is not installed in this Unity Editor.");
 
-            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
-                !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
-                throw new BuildFailedException("Could not switch the active build target to Android.");
+            EditorUserBuildSettings.buildAppBundle = false;
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
 
             Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
             var options = new BuildPlayerOptions
@@ -95,7 +95,7 @@ namespace IronMandate.Editor
             result.Check("Novograd playable scene is in Build Settings", playableInBuild,
                 "Enable " + PlayableScene + " in Build Settings.");
 
-            if (File.Exists(PlayableScene))
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(PlayableScene) != null)
                 AuditPlayableScene(result);
 
             result.Check("Android application identifier configured",
