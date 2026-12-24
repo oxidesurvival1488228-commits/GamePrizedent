@@ -437,6 +437,14 @@ func _save_game() -> void:
     if is_instance_valid(interior_system) and str(interior_system.get("active_room")) != "":
         saved_position = interior_system.get("saved_position")
     config.set_value("player","position",saved_position)
+    var vehicle_state: Dictionary = {}
+    if is_instance_valid(motorcade) and is_instance_valid(motorcade.limo):
+        vehicle_state["limo_position"] = motorcade.limo.global_position
+        vehicle_state["limo_rotation"] = motorcade.limo.global_rotation
+    if is_instance_valid(personal_car):
+        vehicle_state["personal_position"] = personal_car.global_position
+        vehicle_state["personal_rotation"] = personal_car.global_rotation
+    config.set_value("vehicles","state",vehicle_state)
     if is_instance_valid(player):
         config.set_value("player","state",player.get_persistent_state())
     config.set_value("game","rating",hud.current_rating)
@@ -452,6 +460,22 @@ func _load_game() -> void:
     if config.load(save_path) != OK:
         return
     player.global_position = config.get_value("player","position",player.global_position)
+    var stored_vehicles: Variant = config.get_value("vehicles","state",{})
+    if stored_vehicles is Dictionary:
+        if is_instance_valid(motorcade) and is_instance_valid(motorcade.limo):
+            var limo_position: Variant = stored_vehicles.get("limo_position",motorcade.limo.global_position)
+            var limo_rotation: Variant = stored_vehicles.get("limo_rotation",motorcade.limo.global_rotation)
+            if limo_position is Vector3:
+                motorcade.limo.global_position = limo_position
+            if limo_rotation is Vector3:
+                motorcade.limo.global_rotation = limo_rotation
+        if is_instance_valid(personal_car):
+            var personal_position: Variant = stored_vehicles.get("personal_position",personal_car.global_position)
+            var personal_rotation: Variant = stored_vehicles.get("personal_rotation",personal_car.global_rotation)
+            if personal_position is Vector3:
+                personal_car.global_position = personal_position
+            if personal_rotation is Vector3:
+                personal_car.global_rotation = personal_rotation
     var stored_player: Variant = config.get_value("player","state",{})
     if stored_player is Dictionary:
         player.apply_persistent_state(stored_player)
