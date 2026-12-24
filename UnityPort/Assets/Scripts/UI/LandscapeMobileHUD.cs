@@ -38,8 +38,9 @@ namespace IronMandate.UI
             }
         }
 
-        private void Awake()
+        private void EnsureStyles()
         {
+            if (labelStyle != null) return;
             labelStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 22,
