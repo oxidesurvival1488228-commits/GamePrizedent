@@ -228,3 +228,34 @@ func _play_ui_click() -> void:
     var audio := get_tree().get_first_node_in_group("game_audio")
     if audio != null and audio.has_method("play_sfx"):
         audio.call("play_sfx","ui")
+
+
+func get_persistent_state() -> Dictionary:
+    return {
+        "rating": rating,
+        "city_order": city_order,
+        "organization_reputation": organization_reputation.duplicate(true),
+        "active_decrees": active_decrees.duplicate(),
+        "decree_log": decree_log.duplicate()
+    }
+
+func apply_persistent_state(data: Dictionary) -> void:
+    rating = clampi(int(data.get("rating", rating)), 0, 100)
+    city_order = clampi(int(data.get("city_order", city_order)), 0, 100)
+    var saved_reputation: Variant = data.get("organization_reputation", {})
+    if saved_reputation is Dictionary:
+        for organization in organization_reputation.keys():
+            organization_reputation[organization] = clampi(int(saved_reputation.get(organization, organization_reputation[organization])), 0, 100)
+    active_decrees.clear()
+    var saved_active: Variant = data.get("active_decrees", [])
+    if saved_active is Array:
+        for decree_id in saved_active:
+            var id := str(decree_id)
+            if not id.is_empty() and not active_decrees.has(id):
+                active_decrees.append(id)
+    decree_log.clear()
+    var saved_log: Variant = data.get("decree_log", [])
+    if saved_log is Array:
+        for entry in saved_log:
+            decree_log.append(str(entry))
+    _refresh()
