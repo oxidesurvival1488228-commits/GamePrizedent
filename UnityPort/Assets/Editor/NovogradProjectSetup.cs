@@ -41,6 +41,7 @@ namespace IronMandate.Editor
                 };
             }
 
+            PlayerSettings.SetPropertyInt("activeInputHandler", 1, BuildTargetGroup.Unknown);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
