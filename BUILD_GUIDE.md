@@ -5,7 +5,7 @@
 - Android Build Support, Android SDK & NDK Tools и OpenJDK, установленные через Unity Hub.
 - Импортированные городская сцена и Quaternius humanoid assets.
 - Active Input Handling установлен в Input System Package (New).
-- Для GitHub Actions: секреты UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD.
+- Для GitHub Actions: секреты UNITY_EMAIL, UNITY_PASSWORD и UNITY_LICENSE (Personal) либо UNITY_SERIAL (Pro/Plus).
 
 ## Подготовка проекта
 1. Откройте UnityPort в Unity Hub и дождитесь импорта пакетов. В Player Settings → Other Settings проверьте Active Input Handling: Input System Package (New).
