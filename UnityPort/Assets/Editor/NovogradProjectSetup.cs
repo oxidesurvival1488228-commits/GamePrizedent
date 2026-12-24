@@ -48,7 +48,11 @@ namespace IronMandate.Editor
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.companyName = "Iron Mandate Studio";
             PlayerSettings.productName = "IRON MANDATE";
-            PlayerSettings.bundleVersion = "2.1.0";
+            PlayerSettings.bundleVersion = "2.2.0";
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            EditorUserBuildSettings.buildAppBundle = false;
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.ironmandate.veloria");
             AssetDatabase.SaveAssets();
         }
