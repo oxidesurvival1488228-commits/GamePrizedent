@@ -445,7 +445,7 @@ func _load_game() -> void:
     if config.load(save_path) != OK:
         return
     player.global_position = config.get_value("player","position",player.global_position)
-    hud.current_rating = int(config.get_value("game","rating",hud.current_rating))
+    hud.current_rating = clampi(int(config.get_value("game","rating",hud.current_rating)),0,100)
     current_location = str(config.get_value("game","location",current_location))
     hud.update_health(player.health,player.max_health)
     hud.set_objective("Сохранение загружено. Подойдите к лимузину для посадки.")
@@ -645,7 +645,15 @@ func _finish_operation(success: bool) -> void:
             if is_instance_valid(foe):
                 foe.queue_free()
     nearest_mission_enemy = null
-    var reward := 18 if success else -12
+    var reward := 0
+    if active_operation == "clearance":
+        reward = 14 if success else -10
+    elif active_operation == "hostages":
+        reward = 20 if success else -15
+    elif active_operation == "arrest":
+        reward = 16 if success else -10
+    else:
+        reward = 10 if success else -8
     hud.current_rating = clampi(hud.current_rating+reward,0,100)
     if is_instance_valid(phone):
         phone.add_news("Рейтинг Президента: "+str(hud.current_rating)+"/100 ("+("%+d" % reward)+").")
