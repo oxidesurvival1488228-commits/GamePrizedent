@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [2.2.0-unity-quality-pipeline] — 2026-12-24
+## [2.3.0-unity-locomotion-vehicle] — 2026-12-24
 - Добавлен UnityProjectPipeline.cs: аудит playable-сцены, player prefab, SkinnedMeshRenderer, URP, Android package ID и Build Settings.
 - Добавлена автоматизированная Android-сборка через BuildPipeline.BuildPlayer; сборка останавливается при ошибках аудита или отсутствии Android Build Support.
 - В сборку настроены ARM64, IL2CPP, APK (не AAB) и Android API 25 как минимальная версия.
