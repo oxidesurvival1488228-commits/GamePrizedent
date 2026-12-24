@@ -22,6 +22,7 @@ namespace IronMandate.Player
 
         public Transform CameraAnchor => cameraAnchor;
         public bool IsOccupied => driver != null;
+        public float CurrentSpeedKmh => body != null ? body.velocity.magnitude * 3.6f : 0f;
 
         private void Awake()
         {
@@ -71,6 +72,9 @@ namespace IronMandate.Player
 
             Vector2 look = ThirdPersonMobileController.LookInput;
             ThirdPersonMobileController.LookInput = Vector2.zero;
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.rightButton.isPressed)
+                look += mouse.delta.ReadValue() * 0.025f;
             cameraYaw += look.x * 2.2f;
             cameraPitch = Mathf.Clamp(cameraPitch - look.y * 1.35f, -2f, 24f);
             cameraAnchor.localRotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
