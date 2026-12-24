@@ -73,3 +73,7 @@ The visible primitive city/player generation has been removed. The project now p
 - Quaternius Universal Base Characters: full-body humanoid FBX models, texture maps, Humanoid rig setup and a skinned player prefab.
 
 The city pack is stylized rather than photorealistic, but uses authored meshes and prefabs. More realistic custom vehicle, uniform, weapon and architecture assets remain a later art pass. The importers have been committed but still require execution and validation in Unity Editor.
+
+
+- Editor baseline aligned with the authored city source project: Unity 6.3.11f1 and URP 17.3.0.
+- Character importer now requires the imported Community City scene to be active, preventing accidental player setup in an empty scene.
