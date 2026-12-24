@@ -48,7 +48,7 @@
 ## CI и сборка
 - [ГОТОВО] Добавлен Unity Editor audit/build entry point.
 - [ГОТОВО] Добавлен ручной Unity Android CI workflow, использующий Unity 6.3.11f1 и Android Build Support.
-- [НЕ ПРОВЕРЕНО] GitHub Actions Unity build требует корректных секретов UNITY_EMAIL, UNITY_PASSWORD и UNITY_LICENSE (Personal) либо UNITY_SERIAL (Pro/Plus).
+- [НЕ ПРОВЕРЕНО] GitHub Actions Unity build требует корректных секретов UNITY_LICENSE (Personal) либо UNITY_EMAIL, UNITY_PASSWORD и UNITY_SERIAL (Pro/Plus).
 - [НЕ ПРОВЕРЕНО] Unity build workflow не запускался; нет подтверждённого Unity APK.
 - [ЗАГЛУШКА] Старый Godot-проект сохранён в корне репозитория как legacy prototype.
 
