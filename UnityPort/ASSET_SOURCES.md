@@ -33,7 +33,7 @@ Gameplay collision primitives are allowed only as invisible colliders where need
 - Official source: https://quaternius.com/packs/universalanimationlibrary.html
 - License: CC0, as stated by the upstream animation-library README; the downloaded README is retained beside the FBX.
 - Pinned mirror: https://github.com/guillaumeblanc/ozz-animation/tree/744eb9d99f606eda849acb0b1204f7a3dc20bca1/media/fbx/quaternius.
-- The importer extracts Idle_Loop, Walk_Loop and Sprint_Loop from the FBX, creates a Humanoid Animator Controller and blends the three clips from the movement speed parameter.
+- The importer extracts Idle_Loop, Walk_Loop and Sprint_Loop from the FBX, retargets them onto the player's Humanoid Avatar, creates an Animator Controller and blends the three clips from the movement speed parameter.
 
 ## Visual direction
 
