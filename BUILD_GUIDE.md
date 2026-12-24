@@ -4,10 +4,11 @@
 - Unity **6.3.11f1**.
 - Android Build Support, Android SDK & NDK Tools и OpenJDK, установленные через Unity Hub.
 - Импортированные городская сцена и Quaternius humanoid assets.
+- Active Input Handling установлен в Input System Package (New).
 - Для GitHub Actions: секреты UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD.
 
 ## Подготовка проекта
-1. Откройте UnityPort в Unity Hub и дождитесь импорта пакетов.
+1. Откройте UnityPort в Unity Hub и дождитесь импорта пакетов. В Player Settings → Other Settings проверьте Active Input Handling: Input System Package (New).
 2. Запустите IRON MANDATE → Install CC0 City Assets (90 MB).
 3. После завершения откройте меню IRON MANDATE → Import CC0 Humanoid Characters.
 4. Запустите IRON MANDATE → Quality → Run Project Audit.
