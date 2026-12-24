@@ -4,13 +4,13 @@
 - Unity **6.3.11f1**.
 - Android Build Support, Android SDK & NDK Tools и OpenJDK, установленные через Unity Hub.
 - Импортированные городская сцена и Quaternius humanoid assets.
-- Active Input Handling установлен в Input System Package (New).
+- Editor setup автоматически включает Input System Package (New); при первом импорте Unity может запросить перезапуск Editor.
 - Для GitHub Actions: секреты UNITY_EMAIL, UNITY_PASSWORD и UNITY_LICENSE (Personal) либо UNITY_SERIAL (Pro/Plus).
 
 ## Подготовка проекта
-1. Откройте UnityPort в Unity Hub и дождитесь импорта пакетов. В Player Settings → Other Settings проверьте Active Input Handling: Input System Package (New).
+1. Откройте UnityPort в Unity Hub и дождитесь импорта пакетов. Editor setup автоматически включает Active Input System; после первого запуска перезапустите Editor, если Unity запросит это.
 2. Запустите IRON MANDATE → Install CC0 City Assets (90 MB).
-3. После завершения откройте меню IRON MANDATE → Import CC0 Humanoid Characters.
+3. После завершения откройте меню IRON MANDATE → Import CC0 Humanoid Characters. Импортёр скачает Quaternius UAL1 и создаст Blend Tree для Idle/Walk/Sprint.
 4. Запустите IRON MANDATE → Quality → Run Project Audit.
 5. Проверьте Builds/Reports/project-audit.txt. Сборка запрещена, если аудит находит ошибки.
 6. Проверьте сцену Assets/Scenes/Novograd_Playable.unity вручную в Editor.
