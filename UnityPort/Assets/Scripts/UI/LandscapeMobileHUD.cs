@@ -14,14 +14,23 @@ namespace IronMandate.UI
     {
         private GUIStyle labelStyle;
         private GUIStyle hintStyle;
+        private GUIStyle vehicleStyle;
+        private VehicleInteractionController vehicleInteraction;
         private int moveFingerId = -1;
         private int lookFingerId = -1;
         private int sprintFingerId = -1;
         private Vector2 moveOrigin;
         private Vector2 lastLookPosition;
 
+        private void Awake()
+        {
+            vehicleInteraction = FindFirstObjectByType<VehicleInteractionController>();
+        }
+
         private void Update()
         {
+            if (vehicleInteraction == null)
+                vehicleInteraction = FindFirstObjectByType<VehicleInteractionController>();
             ThirdPersonMobileController.MoveInput = Vector2.zero;
             ThirdPersonMobileController.LookInput = Vector2.zero;
             ThirdPersonMobileController.SprintHeld = false;
@@ -94,6 +103,12 @@ namespace IronMandate.UI
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = Color.white }
             };
+            vehicleStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 20,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter
+            };
             hintStyle = new GUIStyle(GUI.skin.box)
             {
                 fontSize = 18,
@@ -121,6 +136,12 @@ namespace IronMandate.UI
                 "ЗОНА ДВИЖЕНИЯ", hintStyle);
             GUI.Box(new Rect(width - 220, height - 112, 184, 74),
                 "УДЕРЖИВАТЬ: БЕГ", hintStyle);
+            if (vehicleInteraction != null && vehicleInteraction.CanInteract)
+            {
+                string action = vehicleInteraction.IsDriving ? "ВЫЙТИ ИЗ АВТО" : "СЕСТЬ В АВТО";
+                if (GUI.Button(new Rect(width - 240, height - 202, 204, 72), action, vehicleStyle))
+                    vehicleInteraction.Interact();
+            }
             GUI.Box(new Rect(width - 370, 18, 340, 42),
                 "ЗАДАНИЕ: Осмотр города", hintStyle);
 
