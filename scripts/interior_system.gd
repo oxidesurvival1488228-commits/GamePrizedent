@@ -83,7 +83,7 @@ func _part(parent: Node3D,size: Vector3,pos: Vector3,color: Color) -> void:
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
     mesh.material_override = mat
-    parent.add_child(mesh))
+    parent.add_child(mesh)
 func _zone(parent: Node3D,label: String,pos: Vector3) -> void:
     var area := Area3D.new()
     area.position = pos
