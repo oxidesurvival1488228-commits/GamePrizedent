@@ -136,6 +136,12 @@ namespace IronMandate.UI
                 "ЗОНА ДВИЖЕНИЯ", hintStyle);
             GUI.Box(new Rect(width - 220, height - 112, 184, 74),
                 "УДЕРЖИВАТЬ: БЕГ", hintStyle);
+            if (vehicleInteraction != null && vehicleInteraction.IsDriving &&
+                vehicleInteraction.ActiveVehicle != null)
+            {
+                GUI.Label(new Rect(width - 300, 68, 250, 42),
+                    vehicleInteraction.ActiveVehicle.CurrentSpeedKmh.ToString("0") + " КМ/Ч", labelStyle);
+            }
             if (vehicleInteraction != null && vehicleInteraction.CanInteract)
             {
                 string action = vehicleInteraction.IsDriving ? "ВЫЙТИ ИЗ АВТО" : "СЕСТЬ В АВТО";
