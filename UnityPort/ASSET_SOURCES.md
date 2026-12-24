@@ -11,6 +11,7 @@ Gameplay collision primitives are allowed only as invisible colliders where need
 - Pack: Community Core Stack — City 01, assembled from Kenney CC0 assets.
 - Repository: https://github.com/lucrybpin/unity-community-core-city-01
 - License: CC0 according to the source repository.
+- Pinned source commit: 0116d89cb4d4986a7d5a9ea4fce354cda78fcd09 (2026-05-22).
 - Included: authored city day/night/sunset scenes, FBX building and road meshes, prefabs, cars, textures and lighting assets.
 - Importer: Unity menu **IRON MANDATE → Install CC0 City Assets (90 MB)**.
 - The installer downloads the upstream archive, preserves .meta GUID files, imports the asset folder and opens the authored day scene.
@@ -24,7 +25,7 @@ Gameplay collision primitives are allowed only as invisible colliders where need
 - Includes full-body male/female humanoid FBX models and texture maps.
 - Importer: Unity menu **IRON MANDATE → Import CC0 Humanoid Characters**.
 - The importer configures Humanoid rig import and creates a skinned player prefab with a URP material.
-- Source mirror used by the importer: https://github.com/zongjunlv/FPS/tree/main/Assets/ThirdParty/Quaternius/UniversalBaseCharacters. The mirrored source includes the pack's license and source manifest.
+- Source mirror used by the importer: https://github.com/zongjunlv/FPS/tree/43d750b81ba3b86033656fa281e8a6d59f37609d/Assets/ThirdParty/Quaternius/UniversalBaseCharacters. Pinned commit: 43d750b81ba3b86033656fa281e8a6d59f37609d (2026-09-30). The mirrored source includes the pack's license and source manifest.
 
 ## Visual direction
 
