@@ -116,6 +116,10 @@ namespace IronMandate.Editor
                 !string.IsNullOrWhiteSpace(PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android)) &&
                 PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android).Contains("."),
                 "Set a reverse-domain Android package identifier.");
+            result.Check("Unity Input System enabled",
+                PlayerSettings.GetPropertyInt("activeInputHandler", BuildTargetGroup.Unknown) == 1 ||
+                PlayerSettings.GetPropertyInt("activeInputHandler", BuildTargetGroup.Unknown) == 2,
+                "Set Active Input Handling to Input System Package (New) or Both.");
             result.Check("Landscape orientation configured",
                 PlayerSettings.defaultInterfaceOrientation == UIOrientation.LandscapeLeft ||
                 PlayerSettings.defaultInterfaceOrientation == UIOrientation.LandscapeRight,
