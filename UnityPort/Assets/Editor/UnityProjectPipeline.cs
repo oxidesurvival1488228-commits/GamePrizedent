@@ -1,0 +1,228 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Text;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using IronMandate.Player;
+using IronMandate.UI;
+
+namespace IronMandate.Editor
+{
+    /// <summary>
+    /// Single source of truth for project readiness checks and reproducible Android builds.
+    /// Run only after the city and character importers have completed in the Unity Editor.
+    /// </summary>
+    public static class UnityProjectPipeline
+    {
+        private const string PlayableScene = "Assets/Scenes/Novograd_Playable.unity";
+        private const string PlayerPrefab = "Assets/Prefabs/Player/Player_President_Male.prefab";
+        private const string CharacterModel = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Models/Superhero_Male_FullBody.fbx";
+        private const string CharacterMaterial = "Assets/Materials/Characters/M_Quaternius_President.mat";
+        private const string OutputPath = "Builds/Android/IRON-MANDATE.apk";
+
+        [MenuItem("IRON MANDATE/Quality/Run Project Audit")]
+        public static void RunProjectAudit()
+        {
+            AuditResult result = AuditProject();
+            string reportPath = WriteAuditReport(result);
+            if (result.Errors == 0)
+                EditorUtility.DisplayDialog("IRON MANDATE — Audit",
+                    "Критических ошибок не найдено. Предупреждений: " + result.Warnings +
+                    "\nОтчёт: " + reportPath, "OK");
+            else
+                EditorUtility.DisplayDialog("IRON MANDATE — Audit",
+                    "Найдено ошибок: " + result.Errors + ", предупреждений: " + result.Warnings +
+                    "\nСм. Console и отчёт: " + reportPath, "OK");
+        }
+
+        public static void BuildAndroid()
+        {
+            AuditResult audit = AuditProject();
+            string reportPath = WriteAuditReport(audit);
+            if (audit.Errors > 0)
+                throw new BuildFailedException("IRON MANDATE audit failed with " +
+                    audit.Errors + " error(s). See " + reportPath);
+
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new BuildFailedException("Android Build Support is not installed in this Unity Editor.");
+
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
+                !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new BuildFailedException("Could not switch the active build target to Android.");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
+            var options = new BuildPlayerOptions
+            {
+                scenes = GetEnabledScenes(),
+                locationPathName = OutputPath,
+                target = BuildTarget.Android,
+                options = BuildOptions.None
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException("Android build failed: " + report.SummarizeErrors());
+
+            Debug.Log("IRON MANDATE APK created: " + Path.GetFullPath(OutputPath) +
+                " | Size: " + report.summary.totalSize + " bytes");
+        }
+
+        private static AuditResult AuditProject()
+        {
+            var result = new AuditResult();
+            result.Check("Playable scene exists", File.Exists(PlayableScene), "Run the city and character importers first.");
+            result.Check("Player prefab exists", AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefab) != null,
+                "Run IRON MANDATE → Import CC0 Humanoid Characters.");
+            result.Check("Quaternius FBX exists", AssetDatabase.LoadAssetAtPath<GameObject>(CharacterModel) != null,
+                "The humanoid FBX must be imported into the project.");
+            result.Check("Character material exists", AssetDatabase.LoadAssetAtPath<Material>(CharacterMaterial) != null,
+                "Re-run the character importer to generate the URP material.");
+
+            var pipeline = GraphicsSettings.defaultRenderPipeline;
+            result.Check("URP render pipeline assigned", pipeline != null &&
+                pipeline.GetType().FullName.Contains("UniversalRenderPipelineAsset"),
+                "Assign a Universal Render Pipeline asset in Project Settings → Graphics.");
+
+            string[] enabledScenes = GetEnabledScenes();
+            result.Check("At least one enabled build scene", enabledScenes.Length > 0,
+                "Add the playable scene to Build Settings.");
+            bool playableInBuild = Array.IndexOf(enabledScenes, PlayableScene) >= 0;
+            result.Check("Novograd playable scene is in Build Settings", playableInBuild,
+                "Enable " + PlayableScene + " in Build Settings.");
+
+            if (File.Exists(PlayableScene))
+                AuditPlayableScene(result);
+
+            result.Check("Android application identifier configured",
+                !string.IsNullOrWhiteSpace(PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android)) &&
+                PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android).Contains("."),
+                "Set a reverse-domain Android package identifier.");
+            result.Check("Landscape orientation configured",
+                PlayerSettings.defaultInterfaceOrientation == UIOrientation.LandscapeLeft ||
+                PlayerSettings.defaultInterfaceOrientation == UIOrientation.LandscapeRight,
+                "Set the default interface orientation to Landscape.");
+
+            return result;
+        }
+
+        private static void AuditPlayableScene(AuditResult result)
+        {
+            Scene scene = default;
+            try
+            {
+                scene = EditorSceneManager.OpenScene(PlayableScene, OpenSceneMode.Additive);
+                GameObject[] roots = scene.GetRootGameObjects();
+                bool hasPlayer = false;
+                bool hasCamera = false;
+                bool hasHud = false;
+                foreach (GameObject root in roots)
+                {
+                    if (root.GetComponentInChildren<ThirdPersonMobileController>(true) != null)
+                        hasPlayer = true;
+                    if (root.GetComponentInChildren<ThirdPersonCameraRig>(true) != null)
+                        hasCamera = true;
+                    if (root.GetComponentInChildren<LandscapeMobileHUD>(true) != null)
+                        hasHud = true;
+                }
+                result.Check("Scene contains mobile third-person player", hasPlayer,
+                    "Instantiate the player prefab into Novograd_Playable.");
+                result.Check("Scene contains third-person camera rig", hasCamera,
+                    "Add the Main Camera with ThirdPersonCameraRig.");
+                result.Check("Scene contains landscape mobile HUD", hasHud,
+                    "Add LandscapeMobileHUD to the playable scene.");
+            }
+            catch (Exception exception)
+            {
+                result.Error("Playable scene can be opened", exception.Message);
+            }
+            finally
+            {
+                if (scene.IsValid() && scene.isLoaded)
+                    EditorSceneManager.CloseScene(scene, true);
+            }
+
+            GameObject prefab = null;
+            try
+            {
+                prefab = PrefabUtility.LoadPrefabContents(PlayerPrefab);
+                result.Check("Player prefab has CharacterController",
+                    prefab.GetComponent<CharacterController>() != null,
+                    "Add CharacterController to the player prefab root.");
+                result.Check("Player prefab has mobile controller",
+                    prefab.GetComponent<ThirdPersonMobileController>() != null,
+                    "Add ThirdPersonMobileController to the player prefab root.");
+                result.Check("Player prefab uses a skinned character mesh",
+                    prefab.GetComponentInChildren<SkinnedMeshRenderer>(true) != null,
+                    "Reimport the rigged humanoid FBX; do not replace it with primitive geometry.");
+            }
+            catch (Exception exception)
+            {
+                result.Error("Player prefab can be inspected", exception.Message);
+            }
+            finally
+            {
+                if (prefab != null)
+                    PrefabUtility.UnloadPrefabContents(prefab);
+            }
+        }
+
+        private static string[] GetEnabledScenes()
+        {
+            var scenes = new System.Collections.Generic.List<string>();
+            foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+                if (scene.enabled && !string.IsNullOrWhiteSpace(scene.path))
+                    scenes.Add(scene.path);
+            return scenes.ToArray();
+        }
+
+        private static string WriteAuditReport(AuditResult result)
+        {
+            const string folder = "Builds/Reports";
+            Directory.CreateDirectory(folder);
+            string path = folder + "/project-audit.txt";
+            File.WriteAllText(path, result.ToString(), new UTF8Encoding(false));
+            Debug.Log("IRON MANDATE audit: " + result.Errors + " error(s), " +
+                result.Warnings + " warning(s). Report: " + path);
+            return path;
+        }
+
+        private sealed class AuditResult
+        {
+            private readonly StringBuilder lines = new StringBuilder();
+            public int Errors { get; private set; }
+            public int Warnings { get; private set; }
+
+            public void Check(string name, bool passed, string remediation)
+            {
+                lines.AppendLine((passed ? "[PASS] " : "[FAIL] ") + name);
+                if (!passed)
+                {
+                    Errors++;
+                    lines.AppendLine("       Fix: " + remediation);
+                    Debug.LogError("[IRON MANDATE] " + name + " — " + remediation);
+                }
+                else Debug.Log("[IRON MANDATE] PASS: " + name);
+            }
+
+            public void Error(string name, string detail)
+            {
+                Errors++;
+                lines.AppendLine("[FAIL] " + name + ": " + detail);
+                Debug.LogError("[IRON MANDATE] " + name + ": " + detail);
+            }
+
+            public override string ToString()
+            {
+                return "IRON MANDATE — Unity project audit\n" +
+                    "Generated: " + DateTime.UtcNow.ToString("u") + "\n" +
+                    "Errors: " + Errors + " | Warnings: " + Warnings + "\n\n" + lines;
+            }
+        }
+    }
+}
+#endif
