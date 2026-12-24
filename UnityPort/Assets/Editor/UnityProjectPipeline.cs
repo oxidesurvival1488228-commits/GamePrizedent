@@ -113,10 +113,15 @@ namespace IronMandate.Editor
 
         private static void AuditPlayableScene(AuditResult result)
         {
-            Scene scene = default;
+            Scene scene = SceneManager.GetSceneByPath(PlayableScene);
+            bool openedByAudit = false;
             try
             {
-                scene = EditorSceneManager.OpenScene(PlayableScene, OpenSceneMode.Additive);
+                if (!scene.IsValid() || !scene.isLoaded)
+                {
+                    scene = EditorSceneManager.OpenScene(PlayableScene, OpenSceneMode.Additive);
+                    openedByAudit = true;
+                }
                 GameObject[] roots = scene.GetRootGameObjects();
                 bool hasPlayer = false;
                 bool hasCamera = false;
@@ -143,7 +148,7 @@ namespace IronMandate.Editor
             }
             finally
             {
-                if (scene.IsValid() && scene.isLoaded)
+                if (openedByAudit && scene.IsValid() && scene.isLoaded)
                     EditorSceneManager.CloseScene(scene, true);
             }
 
