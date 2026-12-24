@@ -61,7 +61,12 @@ namespace IronMandate.Player
 
             VehicleInteractionController previousDriver = driver;
             driver = null;
-            Vector3 exitPosition = transform.position + transform.right * 2.2f + Vector3.up * 0.25f;
+            Vector3 exitPosition = transform.position + transform.right * 2.5f + Vector3.up * 2f;
+            if (Physics.Raycast(exitPosition, Vector3.down, out RaycastHit groundHit,
+                6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                exitPosition = groundHit.point + Vector3.up * 0.15f;
+            else
+                exitPosition = transform.position + transform.right * 2.5f + Vector3.up * 0.25f;
             previousDriver.ExitVehicle(exitPosition, transform.rotation);
         }
 
