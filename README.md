@@ -51,7 +51,7 @@
 3. Запустите **IRON MANDATE → Quality → Build Android APK**.
 4. Выходной файл: UnityPort/Builds/Android/IRON-MANDATE.apk.
 
-Для GitHub Actions предусмотрен ручной workflow Unity Android build. В настройках репозитория должны быть заданы секреты UNITY_LICENSE, UNITY_EMAIL и UNITY_PASSWORD. Workflow не заменяет проверку APK на реальном Android-устройстве.
+Для GitHub Actions предусмотрен ручной workflow Unity Android build. В настройках репозитория должны быть заданы секреты UNITY_EMAIL, UNITY_PASSWORD и UNITY_LICENSE (Personal) либо UNITY_SERIAL (Pro/Plus). Workflow не заменяет проверку APK на реальном Android-устройстве.
 
 ## Исходный Godot-прототип
 
