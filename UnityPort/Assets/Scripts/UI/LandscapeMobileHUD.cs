@@ -1,40 +1,85 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using IronMandate.Player;
 
 namespace IronMandate.UI
 {
-    /// <summary>Simple runtime HUD prototype. Replace with authored Canvas UI in production.</summary>
+    /// <summary>
+    /// Landscape touch HUD prototype. Input is read through the Input System;
+    /// IMGUI is used only to draw labels and touch-zone hints.
+    /// </summary>
     public sealed class LandscapeMobileHUD : MonoBehaviour
     {
         private GUIStyle labelStyle;
-        private GUIStyle buttonStyle;
-        private bool sprint;
+        private GUIStyle hintStyle;
+        private int moveFingerId = -1;
         private int lookFingerId = -1;
+        private int sprintFingerId = -1;
+        private Vector2 moveOrigin;
         private Vector2 lastLookPosition;
 
         private void Update()
         {
-            for (int i = 0; i < Input.touchCount; i++)
+            ThirdPersonMobileController.MoveInput = Vector2.zero;
+            ThirdPersonMobileController.LookInput = Vector2.zero;
+            ThirdPersonMobileController.SprintHeld = false;
+
+            Touchscreen touchscreen = Touchscreen.current;
+            if (touchscreen == null)
+                return;
+
+            foreach (TouchControl touch in touchscreen.touches)
             {
-                Touch touch = Input.GetTouch(i);
-                if (touch.phase == TouchPhase.Began && touch.position.x > Screen.width * 0.48f)
+                int fingerId = touch.touchId.ReadValue();
+                Vector2 position = touch.position.ReadValue();
+                TouchPhase phase = touch.phase.ReadValue();
+
+                if (phase == TouchPhase.Began)
                 {
-                    lookFingerId = touch.fingerId;
-                    lastLookPosition = touch.position;
+                    if (position.x > Screen.width * 0.78f && position.y < Screen.height * 0.28f)
+                    {
+                        sprintFingerId = fingerId;
+                    }
+                    else if (position.x < Screen.width * 0.46f &&
+                             position.y > Screen.height * 0.18f &&
+                             position.y < Screen.height * 0.88f)
+                    {
+                        moveFingerId = fingerId;
+                        moveOrigin = position;
+                    }
+                    else if (position.x >= Screen.width * 0.48f)
+                    {
+                        lookFingerId = fingerId;
+                        lastLookPosition = position;
+                    }
                 }
-                else if (touch.fingerId == lookFingerId)
+
+                if (fingerId == moveFingerId && touch.press.isPressed)
                 {
-                    if (touch.phase == TouchPhase.Moved)
-                    {
-                        Vector2 delta = touch.position - lastLookPosition;
-                        ThirdPersonMobileController.LookInput += delta * 0.012f;
-                        lastLookPosition = touch.position;
-                    }
-                    else if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
-                    {
-                        lookFingerId = -1;
-                    }
+                    Vector2 delta = position - moveOrigin;
+                    float radius = Mathf.Max(90f, Screen.height * 0.16f);
+                    ThirdPersonMobileController.MoveInput =
+                        Vector2.ClampMagnitude(delta / radius, 1f);
                 }
+
+                if (fingerId == lookFingerId && touch.press.isPressed)
+                {
+                    Vector2 delta = position - lastLookPosition;
+                    ThirdPersonMobileController.LookInput += delta * 0.012f;
+                    lastLookPosition = position;
+                }
+
+                if (!touch.press.isPressed ||
+                    phase == TouchPhase.Ended ||
+                    phase == TouchPhase.Canceled)
+                {
+                    if (fingerId == moveFingerId) moveFingerId = -1;
+                    if (fingerId == lookFingerId) lookFingerId = -1;
+                    if (fingerId == sprintFingerId) sprintFingerId = -1;
+                }
+
+                if (fingerId == sprintFingerId && touch.press.isPressed)
+                    ThirdPersonMobileController.SprintHeld = true;
             }
         }
 
@@ -47,10 +92,12 @@ namespace IronMandate.UI
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = Color.white }
             };
-            buttonStyle = new GUIStyle(GUI.skin.button)
+            hintStyle = new GUIStyle(GUI.skin.box)
             {
-                fontSize = 20,
-                fontStyle = FontStyle.Bold
+                fontSize = 18,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                normal = { textColor = Color.white }
             };
         }
 
@@ -61,31 +108,20 @@ namespace IronMandate.UI
             Matrix4x4 old = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one * scale);
 
-            GUI.Label(new Rect(22, 16, 440, 36), "РЕСПУБЛИКА ВЕЛОРИЯ  •  НОВОГРАД", labelStyle);
-            GUI.Label(new Rect(22, 50, 260, 30), "Президентская программа", labelStyle);
+            float width = Screen.width / scale;
+            float height = Screen.height / scale;
+            GUI.Label(new Rect(22, 16, 500, 36),
+                "РЕСПУБЛИКА ВЕЛОРИЯ  •  НОВОГРАД", labelStyle);
+            GUI.Label(new Rect(22, 50, 320, 30),
+                "Президентская программа", labelStyle);
 
-            float w = Screen.width / scale;
-            float h = Screen.height / scale;
-            float size = 72f;
-            float gap = 12f;
-            float left = 28f;
-            float bottom = h - size - 28f;
+            GUI.Box(new Rect(34, height - 190, 180, 150),
+                "ЗОНА ДВИЖЕНИЯ", hintStyle);
+            GUI.Box(new Rect(width - 220, height - 112, 184, 74),
+                "УДЕРЖИВАТЬ: БЕГ", hintStyle);
+            GUI.Box(new Rect(width - 370, 18, 340, 42),
+                "ЗАДАНИЕ: Осмотр города", hintStyle);
 
-            ThirdPersonMobileController.MoveInput = Vector2.zero;
-            if (GUI.RepeatButton(new Rect(left + size + gap, bottom, size, size), "▲", buttonStyle))
-                ThirdPersonMobileController.MoveInput += Vector2.up;
-            if (GUI.RepeatButton(new Rect(left + size + gap, bottom + size + gap, size, size), "▼", buttonStyle))
-                ThirdPersonMobileController.MoveInput += Vector2.down;
-            if (GUI.RepeatButton(new Rect(left, bottom + size + gap, size, size), "◀", buttonStyle))
-                ThirdPersonMobileController.MoveInput += Vector2.left;
-            if (GUI.RepeatButton(new Rect(left + (size + gap) * 2f, bottom + size + gap, size, size), "▶", buttonStyle))
-                ThirdPersonMobileController.MoveInput += Vector2.right;
-
-            float right = w - 190f;
-            sprint = GUI.Toggle(new Rect(right, h - 105f, 160f, 66f), sprint, "БЕГ", buttonStyle);
-            ThirdPersonMobileController.SprintHeld = sprint;
-
-            GUI.Label(new Rect(w - 300f, 18f, 270f, 34f), "ЗАДАНИЕ: Осмотр города", labelStyle);
             GUI.matrix = old;
         }
     }
