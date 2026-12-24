@@ -13,6 +13,8 @@ namespace IronMandate.Player
         [SerializeField] private Transform cameraPivot;
 
         private CharacterController controller;
+        private Animator animator;
+        private static readonly int SpeedParameter = Animator.StringToHash("Speed");
         private float verticalVelocity;
         private float cameraYaw;
         private float cameraPitch = 18f;
@@ -24,6 +26,7 @@ namespace IronMandate.Player
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            animator = GetComponentInChildren<Animator>(true);
             cameraYaw = transform.eulerAngles.y;
         }
 
@@ -63,6 +66,12 @@ namespace IronMandate.Player
 
             float speed = moveSpeed * (sprint ? sprintMultiplier : 1f);
             controller.Move((direction * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+
+            if (animator != null)
+            {
+                float animationSpeed = move.sqrMagnitude < 0.01f ? 0f : (sprint ? 1f : 0.5f);
+                animator.SetFloat(SpeedParameter, animationSpeed, 0.12f, Time.deltaTime);
+            }
 
             if (direction.sqrMagnitude > 0.02f)
             {
