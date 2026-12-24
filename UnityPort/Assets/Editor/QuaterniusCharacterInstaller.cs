@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
-using UnityEditor.Formats.Fbx.Exporter;
 using UnityEngine;
 using UnityEngine.Networking;
 using IronMandate.Player;
@@ -143,7 +142,6 @@ namespace IronMandate.Editor
             PrefabUtility.SaveAsPrefabAsset(playerRoot, prefabFolder + "/Player_President_Male.prefab");
             UnityEngine.Object.DestroyImmediate(playerRoot);
 
-            SceneSetup[] setup = EditorSceneManager.GetSceneManagerSetup();
             var scene = UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene();
             if (!scene.IsValid() || !scene.isLoaded)
                 throw new InvalidOperationException("Open the imported Novograd city scene before importing the character.");
@@ -164,6 +162,7 @@ namespace IronMandate.Editor
             hud.AddComponent<LandscapeMobileHUD>();
 
             string playablePath = "Assets/Scenes/Novograd_Playable.unity";
+            Directory.CreateDirectory(Path.GetDirectoryName(playablePath));
             EditorSceneManager.SaveScene(scene, playablePath);
             EditorBuildSettings.scenes = new[]
             {
