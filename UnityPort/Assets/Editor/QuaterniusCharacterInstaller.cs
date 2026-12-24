@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -24,6 +25,8 @@ namespace IronMandate.Editor
         {
             "Models/Superhero_Male_FullBody.fbx",
             "Models/Superhero_Female_FullBody.fbx",
+            "Animations/UAL1_Standard.fbx",
+            "Animations/README.md",
             "Textures/T_Eye_Brown.png",
             "Textures/T_Eye_Normal.png",
             "Textures/T_Superhero_Female_Dark_BaseColor.png",
@@ -104,7 +107,7 @@ namespace IronMandate.Editor
                 if (File.Exists(pendingPath))
                     File.Delete(pendingPath);
 
-                request = UnityWebRequest.Get(SourceRoot + relative.Replace(" ", "%20"));
+                request = UnityWebRequest.Get(GetSourceUrl(relative));
                 request.downloadHandler = new DownloadHandlerFile(pendingPath);
                 request.SendWebRequest();
                 EditorUtility.DisplayProgressBar(
@@ -137,6 +140,8 @@ namespace IronMandate.Editor
                 importer.importMaterials = false;
                 importer.SaveAndReimport();
             }
+
+            AnimatorController locomotionController = ConfigureAnimationLibrary();
 
             ConfigureNormalMap(TargetRoot + "Textures/T_Superhero_Male_Normal.png");
             ConfigureNormalMap(TargetRoot + "Textures/T_Superhero_Female_Normal.png");
@@ -188,6 +193,7 @@ namespace IronMandate.Editor
             if (animator == null)
                 animator = visual.AddComponent<Animator>();
             animator.avatar = humanoidAvatar;
+            animator.runtimeAnimatorController = locomotionController;
             animator.applyRootMotion = false;
 
             var pivot = new GameObject("CameraPivot").transform;
@@ -317,6 +323,90 @@ namespace IronMandate.Editor
             if (!AssetDatabase.IsValidFolder(parent))
                 throw new DirectoryNotFoundException("Asset folder parent does not exist: " + parent);
             AssetDatabase.CreateFolder(parent, folderName);
+        }
+
+        private static string GetSourceUrl(string relativePath)
+        {
+            if (relativePath == "Animations/UAL1_Standard.fbx")
+                return "https://raw.githubusercontent.com/guillaumeblanc/ozz-animation/744eb9d99f606eda849acb0b1204f7a3dc20bca1/media/fbx/quaternius/ual.fbx";
+            if (relativePath == "Animations/README.md")
+                return "https://raw.githubusercontent.com/guillaumeblanc/ozz-animation/744eb9d99f606eda849acb0b1204f7a3dc20bca1/media/fbx/quaternius/README.md";
+            return SourceRoot + relativePath.Replace(" ", "%20");
+        }
+
+        private static AnimatorController ConfigureAnimationLibrary()
+        {
+            const string animationPath = TargetRoot + "Animations/UAL1_Standard.fbx";
+            var importer = AssetImporter.GetAtPath(animationPath) as ModelImporter;
+            if (importer == null)
+                throw new InvalidOperationException("Quaternius animation FBX importer was not found.");
+
+            importer.animationType = ModelImporterAnimationType.Human;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.importAnimation = true;
+            ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
+            foreach (ModelImporterClipAnimation clip in clips)
+            {
+                string name = clip.name.ToLowerInvariant();
+                if (name.Contains("idle") || name.Contains("walk") ||
+                    name.Contains("sprint") || name.Contains("jog"))
+                    clip.loopTime = true;
+            }
+            importer.clipAnimations = clips;
+            importer.SaveAndReimport();
+
+            AnimationClip idle = FindAnimationClip(animationPath, "Idle_Loop");
+            AnimationClip walk = FindAnimationClip(animationPath, "Walk_Loop");
+            AnimationClip sprint = FindAnimationClip(animationPath, "Sprint_Loop");
+            if (idle == null || walk == null || sprint == null)
+            {
+                string found = string.Join(", ", Array.ConvertAll(
+                    AssetDatabase.LoadAllAssetsAtPath(animationPath),
+                    item => item is AnimationClip ? item.name : null));
+                throw new InvalidOperationException(
+                    "Required Quaternius locomotion clips were not found. Imported clips: " + found);
+            }
+
+            const string folder = "Assets/Animations/Characters";
+            EnsureAssetFolder("Assets/Animations");
+            EnsureAssetFolder(folder);
+            const string controllerPath = folder + "/AC_President_Locomotion.controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath) != null)
+                AssetDatabase.DeleteAsset(controllerPath);
+
+            AnimatorController controller =
+                AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+            controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+
+            var tree = new BlendTree
+            {
+                name = "President Locomotion",
+                blendType = BlendTreeType.Simple1D,
+                blendParameter = "Speed",
+                useAutomaticThresholds = false
+            };
+            tree.AddChild(idle, 0f);
+            tree.AddChild(walk, 0.5f);
+            tree.AddChild(sprint, 1f);
+            AssetDatabase.AddObjectToAsset(tree, controller);
+
+            AnimatorState state = controller.layers[0].stateMachine.AddState("Locomotion");
+            state.motion = tree;
+            controller.layers[0].stateMachine.defaultState = state;
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            return controller;
+        }
+
+        private static AnimationClip FindAnimationClip(string assetPath, string token)
+        {
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(assetPath))
+            {
+                if (asset is AnimationClip clip &&
+                    clip.name.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return clip;
+            }
+            return null;
         }
 
         private static void ConfigureNormalMap(string path)
