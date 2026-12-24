@@ -18,7 +18,7 @@ namespace IronMandate.Editor
     public static class CommunityCityInstaller
     {
         private const string ArchiveUrl =
-            "https://codeload.github.com/lucrybpin/unity-community-core-city-01/zip/refs/heads/main";
+            "https://codeload.github.com/lucrybpin/unity-community-core-city-01/zip/0116d89cb4d4986a7d5a9ea4fce354cda78fcd09";
         private const string Destination = "Assets/ThirdParty/CommunityCoreCity01/Imported";
         private const string SceneRelativePath = "City - 01 - Day.unity";
 
