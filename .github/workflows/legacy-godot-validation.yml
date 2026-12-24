@@ -1,0 +1,31 @@
+name: Legacy Godot validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Legacy prototype import and headless startup (Godot 4.2.2)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.2.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: Show Godot version
+        run: godot --version
+
+      - name: Import legacy project resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Start legacy main scene headlessly
+        run: godot --headless --path . --quit-after 3
