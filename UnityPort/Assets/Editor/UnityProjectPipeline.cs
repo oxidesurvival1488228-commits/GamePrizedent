@@ -237,6 +237,30 @@ namespace IronMandate.Editor
                 if (prefab != null)
                     PrefabUtility.UnloadPrefabContents(prefab);
             }
+
+            GameObject vehiclePrefab = null;
+            try
+            {
+                vehiclePrefab = PrefabUtility.LoadPrefabContents(VehiclePrefab);
+                result.Check("SUV prefab has Rigidbody", vehiclePrefab.GetComponent<Rigidbody>() != null,
+                    "Add a Rigidbody to the presidential SUV prefab.");
+                result.Check("SUV prefab has BoxCollider", vehiclePrefab.GetComponent<BoxCollider>() != null,
+                    "Add an invisible BoxCollider to the presidential SUV prefab.");
+                result.Check("SUV prefab has VehicleController", vehiclePrefab.GetComponent<VehicleController>() != null,
+                    "Add VehicleController and assign the driver/camera anchors.");
+                result.Check("SUV prefab contains authored vehicle meshes",
+                    vehiclePrefab.GetComponentInChildren<Renderer>(true) != null,
+                    "Use the imported Kenney luxury SUV prefab as the visual child.");
+            }
+            catch (Exception exception)
+            {
+                result.Error("Presidential SUV prefab can be inspected", exception.Message);
+            }
+            finally
+            {
+                if (vehiclePrefab != null)
+                    PrefabUtility.UnloadPrefabContents(vehiclePrefab);
+            }
         }
 
         private static string[] GetEnabledScenes()
