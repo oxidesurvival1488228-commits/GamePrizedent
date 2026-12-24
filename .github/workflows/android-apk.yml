@@ -25,7 +25,7 @@ jobs:
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0 cmake;3.10.2.4988404 ndk;23.2.8568313"
 
       - name: Configure Android SDK environment
         run: |
@@ -75,7 +75,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/IRON-MANDATE.apk
+          godot --headless --verbose --path . --export-debug "Android" build/IRON-MANDATE.apk
           test -s build/IRON-MANDATE.apk
           ls -lh build/IRON-MANDATE.apk
 
