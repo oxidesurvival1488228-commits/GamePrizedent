@@ -8,6 +8,8 @@
 - Импортёр персонажей получил staging-загрузку, контроль Humanoid Avatar/SkinnedMeshRenderer, защиту от частичных файлов и повторного дублирования игрока.
 - Источники городского набора и Quaternius mirror закреплены на конкретных commit SHA для воспроизводимого импорта.
 - Аудит дополнен проверками Humanoid Avatar, ARM64, IL2CPP, минимального Android API и APK вместо AAB.
+- Подключён источник Quaternius Universal Animation Library (CC0): импорт Idle_Loop, Walk_Loop, Sprint_Loop и создание Animator Blend Tree.
+- Контроллер движения передаёт параметр Speed в Animator; Editor setup включает новый Input System автоматически.
 - Добавлен .gitignore для Library, Temp, Builds и прочих генерируемых файлов Unity/Godot.
 - Отчёт аудита сохраняется в Builds/Reports/project-audit.txt.
 - README и TODO переписаны с Unity 6.3.11f1 как текущей версией проекта; старый Godot-проект обозначен как legacy.
