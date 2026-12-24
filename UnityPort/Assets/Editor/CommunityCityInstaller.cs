@@ -49,10 +49,21 @@ namespace IronMandate.Editor
 
         private static void PollDownload()
         {
-            if (request == null || !request.isDone)
+            if (request == null)
                 return;
+            if (!request.isDone)
+            {
+                EditorUtility.DisplayProgressBar(
+                    "IRON MANDATE — City import",
+                    "Downloading authored city assets",
+                    request.downloadProgress * 0.65f);
+                return;
+            }
 
             EditorApplication.update -= PollDownload;
+            EditorUtility.DisplayProgressBar(
+                "IRON MANDATE — City import",
+                "Extracting and importing authored city assets", 0.7f);
             try
             {
                 if (request.result != UnityWebRequest.Result.Success)
