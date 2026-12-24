@@ -81,8 +81,20 @@ namespace IronMandate.Player
             if (driver == null)
                 return;
 
-            Vector2 input = Vector2.ClampMagnitude(ThirdPersonMobileController.MoveInput, 1f);
+            Vector2 input = ThirdPersonMobileController.MoveInput;
+            Keyboard keyboard = Keyboard.current;
             bool boost = ThirdPersonMobileController.SprintHeld;
+            if (keyboard != null)
+            {
+                Vector2 keyboardInput = Vector2.zero;
+                if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) keyboardInput.y += 1f;
+                if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) keyboardInput.y -= 1f;
+                if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) keyboardInput.x += 1f;
+                if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) keyboardInput.x -= 1f;
+                input += keyboardInput;
+                boost |= keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+            }
+            input = Vector2.ClampMagnitude(input, 1f);
             float forwardSpeed = Vector3.Dot(body.velocity, transform.forward);
 
             float speedLimit = input.y >= 0f ? maximumForwardSpeed : maximumReverseSpeed;
