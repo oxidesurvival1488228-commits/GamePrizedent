@@ -197,7 +197,8 @@ namespace IronMandate.Editor
             controller.SetCameraPivot(pivot);
 
             const string prefabFolder = "Assets/Prefabs/Player";
-            Directory.CreateDirectory(prefabFolder);
+            EnsureAssetFolder("Assets/Prefabs");
+            EnsureAssetFolder(prefabFolder);
             PrefabUtility.SaveAsPrefabAsset(playerRoot, prefabFolder + "/Player_President_Male.prefab");
             UnityEngine.Object.DestroyImmediate(playerRoot);
 
@@ -291,7 +292,8 @@ namespace IronMandate.Editor
 
             const string materialFolder = "Assets/Materials/Characters";
             const string materialPath = materialFolder + "/M_Quaternius_President.mat";
-            Directory.CreateDirectory(materialFolder);
+            EnsureAssetFolder("Assets/Materials");
+            EnsureAssetFolder(materialFolder);
             Material existing = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (existing != null)
             {
@@ -303,6 +305,18 @@ namespace IronMandate.Editor
 
             AssetDatabase.CreateAsset(material, materialPath);
             return material;
+        }
+
+        private static void EnsureAssetFolder(string assetPath)
+        {
+            if (AssetDatabase.IsValidFolder(assetPath))
+                return;
+
+            string parent = Path.GetDirectoryName(assetPath).Replace("\\", "/");
+            string folderName = Path.GetFileName(assetPath);
+            if (!AssetDatabase.IsValidFolder(parent))
+                throw new DirectoryNotFoundException("Asset folder parent does not exist: " + parent);
+            AssetDatabase.CreateFolder(parent, folderName);
         }
 
         private static void ConfigureNormalMap(string path)
