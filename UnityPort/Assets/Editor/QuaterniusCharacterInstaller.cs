@@ -18,7 +18,7 @@ namespace IronMandate.Editor
     public static class QuaterniusCharacterInstaller
     {
         private const string SourceRoot =
-            "https://raw.githubusercontent.com/zongjunlv/FPS/main/Assets/ThirdParty/Quaternius/UniversalBaseCharacters/";
+            "https://raw.githubusercontent.com/zongjunlv/FPS/43d750b81ba3b86033656fa281e8a6d59f37609d/Assets/ThirdParty/Quaternius/UniversalBaseCharacters/";
         private const string TargetRoot = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/";
         private static readonly string[] Files =
         {
