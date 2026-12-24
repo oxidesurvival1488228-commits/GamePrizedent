@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using InputTouchPhase = UnityEngine.InputSystem.TouchPhase;
 using IronMandate.Player;
 
 namespace IronMandate.UI
@@ -32,9 +34,9 @@ namespace IronMandate.UI
             {
                 int fingerId = touch.touchId.ReadValue();
                 Vector2 position = touch.position.ReadValue();
-                TouchPhase phase = touch.phase.ReadValue();
+                InputTouchPhase phase = touch.phase.ReadValue();
 
-                if (phase == TouchPhase.Began)
+                if (phase == InputTouchPhase.Began)
                 {
                     if (position.x > Screen.width * 0.78f && position.y < Screen.height * 0.28f)
                     {
@@ -70,8 +72,8 @@ namespace IronMandate.UI
                 }
 
                 if (!touch.press.isPressed ||
-                    phase == TouchPhase.Ended ||
-                    phase == TouchPhase.Canceled)
+                    phase == InputTouchPhase.Ended ||
+                    phase == InputTouchPhase.Canceled)
                 {
                     if (fingerId == moveFingerId) moveFingerId = -1;
                     if (fingerId == lookFingerId) lookFingerId = -1;
