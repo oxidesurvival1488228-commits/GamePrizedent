@@ -10,10 +10,10 @@
 ## Подготовка проекта
 1. Откройте UnityPort в Unity Hub и дождитесь импорта пакетов. Editor setup автоматически включает Active Input System; после первого запуска перезапустите Editor, если Unity запросит это.
 2. Запустите IRON MANDATE → Install CC0 City Assets (90 MB).
-3. После завершения откройте меню IRON MANDATE → Import CC0 Humanoid Characters. Импортёр скачает Quaternius UAL1 и создаст Blend Tree для Idle/Walk/Sprint.
+3. После завершения откройте меню IRON MANDATE → Import CC0 Humanoid Characters. Импортёр скачает Quaternius UAL1, создаст Blend Tree Idle/Walk/Sprint и prefab президентского SUV из импортированного Kenney City Kit.
 4. Запустите IRON MANDATE → Quality → Run Project Audit.
 5. Проверьте Builds/Reports/project-audit.txt. Сборка запрещена, если аудит находит ошибки.
-6. Проверьте сцену Assets/Scenes/Novograd_Playable.unity вручную в Editor.
+6. Проверьте сцену Assets/Scenes/Novograd_Playable.unity вручную в Editor: масштаб автомобиля, коллизии, точку посадки и управление.
 
 ## Локальная сборка
 Запустите метод IronMandate.Editor.UnityProjectPipeline.BuildAndroid из Unity Editor/командной строки.
