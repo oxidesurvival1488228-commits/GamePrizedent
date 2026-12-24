@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 using System;
-using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -14,7 +13,7 @@ namespace IronMandate.Editor
 {
     /// <summary>
     /// Imports CC0 Quaternius humanoid FBX assets and creates a real skinned player prefab.
-    /// No primitive visual meshes are generated.
+    /// Downloads are staged so interrupted transfers do not leave partial source assets.
     /// </summary>
     public static class QuaterniusCharacterInstaller
     {
@@ -40,6 +39,7 @@ namespace IronMandate.Editor
 
         private static int current;
         private static UnityWebRequest request;
+        private static string pendingPath;
 
         [MenuItem("IRON MANDATE/Import CC0 Humanoid Characters")]
         public static void ImportCharacters()
@@ -51,42 +51,74 @@ namespace IronMandate.Editor
             }
 
             current = 0;
+            Directory.CreateDirectory(TargetRoot);
             EditorApplication.update += DownloadNext;
             Debug.Log("Downloading CC0 Quaternius humanoid models and texture maps.");
         }
 
         private static void DownloadNext()
         {
-            if (request != null)
+            try
             {
-                if (!request.isDone) return;
-
-                if (request.result != UnityWebRequest.Result.Success)
+                if (request != null)
                 {
-                    Debug.LogError("Character asset download failed: " + request.error);
+                    if (!request.isDone)
+                    {
+                        EditorUtility.DisplayProgressBar(
+                            "IRON MANDATE — Character import",
+                            "Downloading " + Files[current],
+                            (float)current / Files.Length);
+                        return;
+                    }
+
+                    bool success = request.result == UnityWebRequest.Result.Success;
+                    string error = request.error;
+                    request.Dispose();
+                    request = null;
+                    if (!success)
+                        throw new IOException("Download failed for " + Files[current] + ": " + error);
+
+                    string finalPath = Path.GetFullPath(TargetRoot + Files[current]);
+                    if (!File.Exists(pendingPath))
+                        throw new FileNotFoundException("Download completed without an output file.", pendingPath);
+                    if (File.Exists(finalPath))
+                        File.Delete(finalPath);
+                    File.Move(pendingPath, finalPath);
+                    pendingPath = null;
+                    current++;
+                }
+
+                if (current >= Files.Length)
+                {
+                    EditorApplication.update -= DownloadNext;
+                    AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                    ConfigureModelsAndCreatePlayer();
                     Cleanup();
                     return;
                 }
 
-                request.Dispose();
-                request = null;
-                current++;
-            }
+                string relative = Files[current];
+                string fullPath = Path.GetFullPath(TargetRoot + relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+                pendingPath = fullPath + ".download";
+                if (File.Exists(pendingPath))
+                    File.Delete(pendingPath);
 
-            if (current >= Files.Length)
+                request = UnityWebRequest.Get(SourceRoot + relative.Replace(" ", "%20"));
+                request.downloadHandler = new DownloadHandlerFile(pendingPath);
+                request.SendWebRequest();
+                EditorUtility.DisplayProgressBar(
+                    "IRON MANDATE — Character import",
+                    "Starting " + relative,
+                    (float)current / Files.Length);
+            }
+            catch (Exception exception)
             {
-                EditorApplication.update -= DownloadNext;
-                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-                ConfigureModelsAndCreatePlayer();
-                return;
+                Debug.LogException(exception);
+                EditorUtility.DisplayDialog("IRON MANDATE — Import failed",
+                    exception.Message, "OK");
+                Cleanup();
             }
-
-            string relative = Files[current];
-            string fullPath = Path.GetFullPath(TargetRoot + relative);
-            Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
-            request = UnityWebRequest.Get(SourceRoot + relative.Replace(" ", "%20"));
-            request.downloadHandler = new DownloadHandlerFile(fullPath);
-            request.SendWebRequest();
         }
 
         private static void ConfigureModelsAndCreatePlayer()
@@ -98,7 +130,8 @@ namespace IronMandate.Editor
             })
             {
                 var importer = AssetImporter.GetAtPath(modelPath) as ModelImporter;
-                if (importer == null) continue;
+                if (importer == null)
+                    throw new InvalidOperationException("FBX importer not found: " + modelPath);
                 importer.animationType = ModelImporterAnimationType.Human;
                 importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
                 importer.importMaterials = false;
@@ -114,6 +147,13 @@ namespace IronMandate.Editor
             if (model == null)
                 throw new InvalidOperationException("The humanoid FBX model could not be imported.");
 
+            if (model.GetComponentInChildren<SkinnedMeshRenderer>(true) == null)
+                throw new InvalidOperationException("The imported FBX contains no SkinnedMeshRenderer.");
+
+            Animator sourceAnimator = model.GetComponentInChildren<Animator>(true);
+            if (sourceAnimator == null || sourceAnimator.avatar == null || !sourceAnimator.avatar.isValid)
+                throw new InvalidOperationException("The FBX does not contain a valid Humanoid Avatar.");
+
             Material material = CreateCharacterMaterial();
             GameObject playerRoot = new GameObject("Player_President_Male");
             var characterController = playerRoot.AddComponent<CharacterController>();
@@ -122,6 +162,12 @@ namespace IronMandate.Editor
             characterController.center = new Vector3(0f, 0.9f, 0f);
 
             GameObject visual = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            if (visual == null)
+            {
+                UnityEngine.Object.DestroyImmediate(playerRoot);
+                throw new InvalidOperationException("Could not instantiate the imported humanoid FBX.");
+            }
+
             visual.name = "Quaternius_Humanoid_Visual";
             visual.transform.SetParent(playerRoot.transform, false);
             visual.transform.localPosition = Vector3.zero;
@@ -129,8 +175,9 @@ namespace IronMandate.Editor
             foreach (Renderer renderer in visual.GetComponentsInChildren<Renderer>(true))
                 renderer.sharedMaterial = material;
 
-            Animator animator = visual.GetComponentInChildren<Animator>();
-            if (animator != null) animator.applyRootMotion = false;
+            Animator animator = visual.GetComponentInChildren<Animator>(true);
+            if (animator != null)
+                animator.applyRootMotion = false;
 
             var pivot = new GameObject("CameraPivot").transform;
             pivot.SetParent(playerRoot.transform, false);
@@ -138,19 +185,24 @@ namespace IronMandate.Editor
             var controller = playerRoot.AddComponent<ThirdPersonMobileController>();
             controller.SetCameraPivot(pivot);
 
-            string prefabFolder = "Assets/Prefabs/Player";
+            const string prefabFolder = "Assets/Prefabs/Player";
             Directory.CreateDirectory(prefabFolder);
             PrefabUtility.SaveAsPrefabAsset(playerRoot, prefabFolder + "/Player_President_Male.prefab");
             UnityEngine.Object.DestroyImmediate(playerRoot);
 
-            var scene = SceneManager.GetActiveScene();
+            Scene scene = SceneManager.GetActiveScene();
             if (!scene.IsValid() || !scene.isLoaded ||
                 !scene.path.Contains("CommunityCoreCity01"))
                 throw new InvalidOperationException(
                     "First run IRON MANDATE → Install CC0 City Assets and keep the imported city scene open.");
 
-            GameObject scenePlayer = (GameObject)PrefabUtility.InstantiatePrefab(
-                AssetDatabase.LoadAssetAtPath<GameObject>(prefabFolder + "/Player_President_Male.prefab"));
+            RemoveExistingPlayableObjects();
+            GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                prefabFolder + "/Player_President_Male.prefab");
+            GameObject scenePlayer = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+            if (scenePlayer == null)
+                throw new InvalidOperationException("Could not instantiate the saved player prefab.");
+
             scenePlayer.name = "Player — Президент";
             scenePlayer.transform.position = new Vector3(0f, 0.05f, 0f);
 
@@ -176,7 +228,10 @@ namespace IronMandate.Editor
             {
                 new EditorBuildSettingsScene(playablePath, true)
             };
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.ironmandate.veloria");
+            PlayerSettings.bundleVersion = "2.2.0";
             AssetDatabase.SaveAssets();
+
             Debug.Log("Imported humanoid FBX and created the player prefab and landscape playable scene.");
             EditorUtility.DisplayDialog(
                 "IRON MANDATE",
@@ -184,32 +239,57 @@ namespace IronMandate.Editor
                 "OK");
         }
 
+        private static void RemoveExistingPlayableObjects()
+        {
+            foreach (string objectName in new[]
+            {
+                "Player — Президент",
+                "Main Camera — Third Person",
+                "Landscape Mobile HUD"
+            })
+            {
+                GameObject existing = GameObject.Find(objectName);
+                if (existing != null)
+                    UnityEngine.Object.DestroyImmediate(existing);
+            }
+        }
+
         private static Material CreateCharacterMaterial()
         {
             const string texturePath = TargetRoot + "Textures/T_Superhero_Male_Ligh.png";
             Texture2D albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (albedo == null)
+                throw new InvalidOperationException("Character albedo texture is missing: " + texturePath);
+
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
-            var material = new Material(shader);
-            material.name = "M_Quaternius_President";
+            if (shader == null)
+                throw new InvalidOperationException("URP/Lit shader was not found. Import the city URP assets first.");
+
+            var material = new Material(shader) { name = "M_Quaternius_President" };
             if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", albedo);
             if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", albedo);
-            material.SetFloat("_Smoothness", 0.28f);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.28f);
 
             Texture2D normal = AssetDatabase.LoadAssetAtPath<Texture2D>(
                 TargetRoot + "Textures/T_Superhero_Male_Normal.png");
-            if (normal != null)
+            if (normal != null && material.HasProperty("_BumpMap"))
             {
-                if (material.HasProperty("_BumpMap")) material.SetTexture("_BumpMap", normal);
+                material.SetTexture("_BumpMap", normal);
                 material.EnableKeyword("_NORMALMAP");
             }
 
             const string materialFolder = "Assets/Materials/Characters";
             const string materialPath = materialFolder + "/M_Quaternius_President.mat";
             Directory.CreateDirectory(materialFolder);
-            AssetDatabase.Refresh();
-            if (AssetDatabase.LoadAssetAtPath<Material>(materialPath) != null)
-                AssetDatabase.DeleteAsset(materialPath);
+            Material existing = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (existing != null)
+            {
+                EditorUtility.CopySerialized(material, existing);
+                UnityEngine.Object.DestroyImmediate(material);
+                EditorUtility.SetDirty(existing);
+                return existing;
+            }
+
             AssetDatabase.CreateAsset(material, materialPath);
             return material;
         }
@@ -217,7 +297,8 @@ namespace IronMandate.Editor
         private static void ConfigureNormalMap(string path)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null) return;
+            if (importer == null)
+                throw new InvalidOperationException("Normal map texture is missing: " + path);
             importer.textureType = TextureImporterType.NormalMap;
             importer.SaveAndReimport();
         }
@@ -230,6 +311,10 @@ namespace IronMandate.Editor
                 request.Dispose();
                 request = null;
             }
+            if (!string.IsNullOrEmpty(pendingPath) && File.Exists(pendingPath))
+                File.Delete(pendingPath);
+            pendingPath = null;
+            EditorUtility.ClearProgressBar();
         }
     }
 }
