@@ -201,12 +201,14 @@ namespace IronMandate.Editor
             pivot.localPosition = new Vector3(0f, 1.52f, 0f);
             var controller = playerRoot.AddComponent<ThirdPersonMobileController>();
             controller.SetCameraPivot(pivot);
+            playerRoot.AddComponent<VehicleInteractionController>();
 
             const string prefabFolder = "Assets/Prefabs/Player";
             EnsureAssetFolder("Assets/Prefabs");
             EnsureAssetFolder(prefabFolder);
             PrefabUtility.SaveAsPrefabAsset(playerRoot, prefabFolder + "/Player_President_Male.prefab");
             UnityEngine.Object.DestroyImmediate(playerRoot);
+            GameObject vehiclePrefab = CreatePresidentialVehiclePrefab();
 
             Scene scene = SceneManager.GetActiveScene();
             if (!scene.IsValid() || !scene.isLoaded ||
@@ -239,6 +241,13 @@ namespace IronMandate.Editor
             var hud = new GameObject("Landscape Mobile HUD");
             hud.AddComponent<LandscapeMobileHUD>();
 
+            GameObject sceneVehicle = (GameObject)PrefabUtility.InstantiatePrefab(vehiclePrefab);
+            if (sceneVehicle == null)
+                throw new InvalidOperationException("Could not instantiate the presidential vehicle prefab.");
+            sceneVehicle.name = "Vehicle — Presidential SUV";
+            sceneVehicle.transform.position = scenePlayer.transform.position + scenePlayer.transform.right * 5f;
+            sceneVehicle.transform.rotation = scenePlayer.transform.rotation;
+
             string playablePath = "Assets/Scenes/Novograd_Playable.unity";
             Directory.CreateDirectory(Path.GetDirectoryName(playablePath));
             EditorSceneManager.SaveScene(scene, playablePath);
@@ -257,13 +266,71 @@ namespace IronMandate.Editor
                 "OK");
         }
 
+        private static GameObject CreatePresidentialVehiclePrefab()
+        {
+            const string sourcePath =
+                "Assets/ThirdParty/CommunityCoreCity01/Imported/City 01/Third Party/Kenney/City Kit (Cars)/Prefabs/suv-luxury.prefab";
+            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath);
+            if (source == null)
+                throw new InvalidOperationException(
+                    "The authored Kenney luxury SUV prefab is missing: " + sourcePath);
+
+            var root = new GameObject("Vehicle_Presidential_SUV");
+            GameObject visual = (GameObject)PrefabUtility.InstantiatePrefab(source);
+            if (visual == null)
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                throw new InvalidOperationException("Could not instantiate the authored luxury SUV model.");
+            }
+
+            visual.name = "Kenney_Luxury_SUV_Visual";
+            visual.transform.SetParent(root.transform, false);
+
+            Renderer[] renderers = visual.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0)
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                throw new InvalidOperationException("The luxury SUV prefab has no visible mesh renderers.");
+            }
+
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+                bounds.Encapsulate(renderers[i].bounds);
+
+            var collider = root.AddComponent<BoxCollider>();
+            collider.center = bounds.center;
+            collider.size = bounds.size * 0.94f;
+
+            root.AddComponent<Rigidbody>();
+            var seat = new GameObject("DriverSeatAnchor").transform;
+            seat.SetParent(root.transform, false);
+            seat.localPosition = new Vector3(-0.38f, 0.92f, 0.12f);
+            var camera = new GameObject("VehicleCameraAnchor").transform;
+            camera.SetParent(root.transform, false);
+            camera.localPosition = new Vector3(0f, 1.38f, 0.15f);
+
+            VehicleController vehicleController = root.AddComponent<VehicleController>();
+            vehicleController.Configure(seat, camera);
+
+            const string folder = "Assets/Prefabs/Vehicles";
+            EnsureAssetFolder("Assets/Prefabs");
+            EnsureAssetFolder(folder);
+            const string prefabPath = folder + "/Vehicle_Presidential_SUV.prefab";
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            UnityEngine.Object.DestroyImmediate(root);
+            if (saved == null)
+                throw new InvalidOperationException("Could not save the presidential SUV prefab.");
+            return AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        }
+
         private static void RemoveExistingPlayableObjects()
         {
             foreach (string objectName in new[]
             {
                 "Player — Президент",
                 "Main Camera — Third Person",
-                "Landscape Mobile HUD"
+                "Landscape Mobile HUD",
+                "Vehicle — Presidential SUV"
             })
             {
                 GameObject existing = GameObject.Find(objectName);
