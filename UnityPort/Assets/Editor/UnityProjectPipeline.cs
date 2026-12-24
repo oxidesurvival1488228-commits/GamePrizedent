@@ -23,7 +23,7 @@ namespace IronMandate.Editor
         private const string PlayerPrefab = "Assets/Prefabs/Player/Player_President_Male.prefab";
         private const string CharacterModel = "Assets/ThirdParty/Quaternius/UniversalBaseCharacters/Models/Superhero_Male_FullBody.fbx";
         private const string CharacterMaterial = "Assets/Materials/Characters/M_Quaternius_President.mat";
-        private static string OutputPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android", "IRON-MANDATE.apk"));
+        private static string OutputPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android", "IRON-MANDATE.apk"));\n        private static string AuditReportPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Reports", "project-audit.txt"));
 
         [MenuItem("IRON MANDATE/Quality/Run Project Audit")]
         public static void RunProjectAudit()
