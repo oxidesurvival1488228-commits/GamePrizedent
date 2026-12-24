@@ -141,8 +141,6 @@ namespace IronMandate.Editor
                 importer.SaveAndReimport();
             }
 
-            AnimatorController locomotionController = ConfigureAnimationLibrary();
-
             ConfigureNormalMap(TargetRoot + "Textures/T_Superhero_Male_Normal.png");
             ConfigureNormalMap(TargetRoot + "Textures/T_Superhero_Female_Normal.png");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -168,6 +166,7 @@ namespace IronMandate.Editor
             if (humanoidAvatar == null)
                 throw new InvalidOperationException("The FBX does not contain a valid Humanoid Avatar.");
 
+            AnimatorController locomotionController = ConfigureAnimationLibrary(humanoidAvatar);
             Material material = CreateCharacterMaterial();
             GameObject playerRoot = new GameObject("Player_President_Male");
             var characterController = playerRoot.AddComponent<CharacterController>();
@@ -401,7 +400,7 @@ namespace IronMandate.Editor
             return SourceRoot + relativePath.Replace(" ", "%20");
         }
 
-        private static AnimatorController ConfigureAnimationLibrary()
+        private static AnimatorController ConfigureAnimationLibrary(Avatar targetAvatar)
         {
             const string animationPath = TargetRoot + "Animations/UAL1_Standard.fbx";
             var importer = AssetImporter.GetAtPath(animationPath) as ModelImporter;
@@ -409,7 +408,8 @@ namespace IronMandate.Editor
                 throw new InvalidOperationException("Quaternius animation FBX importer was not found.");
 
             importer.animationType = ModelImporterAnimationType.Human;
-            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
+            importer.sourceAvatar = targetAvatar;
             importer.importAnimation = true;
             ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
             foreach (ModelImporterClipAnimation clip in clips)
