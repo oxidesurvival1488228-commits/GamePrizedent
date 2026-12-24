@@ -26,6 +26,14 @@ jobs:
             exit 1
           fi
 
+      - name: Enforce authored meshes instead of primitive placeholders
+        shell: bash
+        run: |
+          if grep -R -n -E 'CreatePrimitive|PrimitiveType\.(Cube|Sphere|Capsule|Cylinder|Plane|Quad)' UnityPort/Assets/Scripts UnityPort/Assets/Editor; then
+            echo "::error::Primitive geometry is not allowed as visible game art."
+            exit 1
+          fi
+
       - name: Build Android APK
         uses: game-ci/unity-builder@v4
         env:
