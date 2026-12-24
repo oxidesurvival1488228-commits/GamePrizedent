@@ -12,6 +12,7 @@
 - Контроллер движения передаёт параметр Speed в Animator; Editor setup включает новый Input System автоматически.
 - Добавлен Kenney luxury SUV prefab из CC0 City Kit: Rigidbody, BoxCollider, управление газом/реверсом/рулём, камера, посадка и выход.
 - Добавлена мобильная кнопка взаимодействия с автомобилем; аудит проверяет prefab SUV и его присутствие в playable-сцене.
+- В Unity GitHub Actions добавлен CI gate: сборка блокируется, если в игровых скриптах/Editor-коде обнаруживается создание примитивной геометрии.
 - Добавлен .gitignore для Library, Temp, Builds и прочих генерируемых файлов Unity/Godot.
 - Отчёт аудита сохраняется в Builds/Reports/project-audit.txt.
 - README и TODO переписаны с Unity 6.3.11f1 как текущей версией проекта; старый Godot-проект обозначен как legacy.
