@@ -437,6 +437,8 @@ func _save_game() -> void:
     if is_instance_valid(interior_system) and str(interior_system.get("active_room")) != "":
         saved_position = interior_system.get("saved_position")
     config.set_value("player","position",saved_position)
+    if is_instance_valid(player):
+        config.set_value("player","state",player.get_persistent_state())
     config.set_value("game","rating",hud.current_rating)
     config.set_value("game","location",current_location)
     if is_instance_valid(terminal_instance):
@@ -450,6 +452,9 @@ func _load_game() -> void:
     if config.load(save_path) != OK:
         return
     player.global_position = config.get_value("player","position",player.global_position)
+    var stored_player: Variant = config.get_value("player","state",{})
+    if stored_player is Dictionary:
+        player.apply_persistent_state(stored_player)
     hud.current_rating = clampi(int(config.get_value("game","rating",hud.current_rating)),0,100)
     current_location = str(config.get_value("game","location",current_location))
     var stored_terminal: Variant = config.get_value("terminal","state",{})
