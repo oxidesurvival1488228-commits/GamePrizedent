@@ -29,18 +29,17 @@ Use URP with a scalable mobile renderer:
 - quality tiers tuned on actual Android hardware.
 
 The target is a noticeably richer presentation than the previous
-primitive low-poly prototype, without sacrificing mobile stability.
+primitive low-poly prototype, without sacrificing mobile stability. Visible player, vehicle and city art must use authored meshes/prefabs; primitive geometry is prohibited as final game art.
 
 ## Migration sequence
 
 1. Establish Unity project structure, packages and landscape platform policy.
-2. Build a playable third-person controller and mobile landscape HUD.
-3. Create a representative Novograd street block with improved materials,
-   lighting, collision and camera framing.
-4. Add vehicles and driving.
+2. Import the authored city environment and rigged player model.
+3. Add Humanoid locomotion animations and a landscape mobile HUD.
+4. Add a drivable presidential vehicle and camera/entry/exit interactions.
 5. Port NPC, combat, interaction and interior systems.
 6. Port presidential systems, decrees and save data.
-7. Add Android build automation, then validate APK on real devices.
+7. Validate the Unity project, automate Android builds, then test APK on real devices.
 
 ## Validation policy
 
@@ -54,7 +53,8 @@ must be measured on target devices.
 - Unity project foundation: in progress.
 - Landscape runtime policy: added.
 - Initial mobile quality defaults: added; device tuning pending.
-- Playable scene and gameplay systems: not yet ported.
+- Importers, third-person controller, Humanoid locomotion pipeline and first vehicle prototype: source implemented; Unity execution pending.
+- Remaining gameplay systems: not yet ported.
 - Android APK: not yet built.
 
 
@@ -79,9 +79,11 @@ The city pack is stylized rather than photorealistic, but uses authored meshes a
 - Character importer now requires the imported Community City scene to be active, preventing accidental player setup in an empty scene.
 
 
-## Quality and Android pipeline update — 2.2
-- Added a Unity Editor audit for the playable scene, player prefab, Humanoid skinned mesh, URP assignment, Android application identifier and Build Settings.
+## Quality and gameplay pipeline update — 2.3
+- Added a Unity Editor audit for the playable scene, player prefab, Humanoid skinned mesh, locomotion Blend Tree, vehicle prefab, URP assignment, Input System, Android application identifier and Build Settings.
 - Added a guarded Android APK build method using BuildPipeline, ARM64 and IL2CPP; build is blocked when the audit reports errors or Android Build Support is missing.
-- Added a manual GitHub Actions workflow for Unity 6.3.11f1. It requires UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets.
+- Added a manual GitHub Actions workflow for Unity 6.3.11f1, including a CI gate against primitive placeholder geometry. Unity Personal uses UNITY_LICENSE; Unity Pro/Plus uses UNITY_EMAIL, UNITY_PASSWORD and UNITY_SERIAL.
+- Added Quaternius Universal Animation Library (CC0) import and a Humanoid Blend Tree for Idle/Walk/Sprint.
+- Added a first vehicle gameplay prototype based on the Kenney luxury SUV prefab: Rigidbody, BoxCollider, mobile/keyboard driving, camera, entry/exit and speed display.
 - The previous Godot APK workflow was removed; the Godot prototype remains available through a separate manual legacy validation workflow.
 - Importers, audit, Unity compilation, Android build and device runtime have not yet been executed. The Android APK is not available yet.
