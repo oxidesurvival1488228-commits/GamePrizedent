@@ -6,15 +6,18 @@
 - [ГОТОВО] Unity project skeleton и manifest с URP 17.3.0 и Input System 1.11.2.
 - [ГОТОВО] Editor importer для CC0 City Stack с копированием Assets и .meta-файлов.
 - [ГОТОВО] Editor importer для Quaternius humanoid FBX, текстур, Humanoid rig и URP-материала.
+- [ГОТОВО] Editor importer для Quaternius UAL1 animations и сборки Humanoid Blend Tree Idle/Walk/Sprint.
 - [ГОТОВО] Создание player prefab с настоящим SkinnedMeshRenderer и CharacterController.
-- [ГОТОВО] ThirdPersonMobileController: движение, гравитация, бег и ввод с клавиатуры в Editor.
+- [ГОТОВО] ThirdPersonMobileController: движение, гравитация, бег, клавиатура и параметр скорости Animator.
+- [ГОТОВО] Импорт Quaternius Universal Animation Library (CC0), Humanoid retarget и Blend Tree Idle/Walk/Sprint.
 - [ГОТОВО] ThirdPersonCameraRig с плавным follow и плечевым смещением.
 - [ГОТОВО] LandscapeMobileHUD: сенсорное движение, бег и свайп камеры.
-- [ГОТОВО] UnityProjectPipeline: аудит сцены, prefab, skinned mesh, URP, Android ID и Build Settings; Android build method.
+- [ГОТОВО] UnityProjectPipeline: аудит сцены, prefab, skinned mesh, Humanoid controller, UAL assets, URP, Input System, Android ID и Build Settings; Android build method.
 - [ГОТОВО] Документация источников ассетов и ограничений миграции.
 
 ### Требует фактического запуска в Unity
 - [НЕ ПРОВЕРЕНО] Открыть Unity 6.3.11f1, дождаться компиляции и исправить реальные compile errors.
+- [НЕ ПРОВЕРЕНО] Проверить импорт UAL1_Standard.fbx, наличие Idle_Loop/Walk_Loop/Sprint_Loop и Animator Controller.
 - [НЕ ПРОВЕРЕНО] Запустить импортёр CC0 City Stack и проверить сцену, материалы, коллизии и масштаб.
 - [НЕ ПРОВЕРЕНО] Запустить импортёр Quaternius и проверить текстуры, Humanoid avatar, prefab и spawn point.
 - [НЕ ПРОВЕРЕНО] Запустить Unity Project Audit; устранить все ошибки отчёта.
@@ -22,7 +25,7 @@
 - [НЕ СДЕЛАНО] Собрать APK и установить на физическое Android-устройство.
 
 ### Следующие игровые системы
-- [НЕ СДЕЛАНО] Подключить Animator Controller, idle/walk/run и переходы состояний; проверить retarget Humanoid animations.
+- [НЕ ПРОВЕРЕНО] Проверить в Unity Editor retarget Humanoid клипов Idle/Walk/Sprint, плавность Blend Tree и root-motion.
 - [НЕ СДЕЛАНО] Сделать полноценный Canvas UI вместо IMGUI-прототипа.
 - [НЕ СДЕЛАНО] Разработать vehicle prefabs, физику, управление, посадку/выход и автомобиль Президента.
 - [НЕ СДЕЛАНО] Разместить транспорт и игровые точки интереса в городе; настроить навигацию и коллизии.
@@ -36,7 +39,7 @@
 ## Арт-пайплайн и ограничения
 - [ГОТОВО] Запрет на процедурные примитивы в качестве финальных игровых моделей зафиксирован в требованиях.
 - [ЗАГЛУШКА] Импортёры написаны, но сами бинарные FBX/текстуры появятся в проекте только после запуска Unity Editor и скачивания.
-- [ЗАГЛУШКА] Quaternius humanoid rig подготовлен; Animator Controller и игровые анимации ещё не настроены.
+- [ЗАГЛУШКА] Quaternius humanoid rig и Blend Tree подготовлены в коде; фактический импорт FBX и визуальная проверка анимаций ещё не выполнены.
 - [ЗАГЛУШКА] Городской набор стилизованный low-poly/CC0, не фотореалистичный.
 - [НЕ СДЕЛАНО] Проверить лицензии и состав каждого импортируемого файла; сохранить источник и лицензию рядом с ассетами.
 
