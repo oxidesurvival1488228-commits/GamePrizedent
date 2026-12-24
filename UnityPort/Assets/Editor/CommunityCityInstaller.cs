@@ -6,6 +6,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Networking;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace IronMandate.Editor
 {
@@ -67,6 +69,7 @@ namespace IronMandate.Editor
 
                 CopyDirectory(sourceRoot, Destination);
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                ConfigureMobileUrp();
 
                 string scenePath = Destination + "/" + SceneRelativePath;
                 if (!File.Exists(scenePath))
@@ -105,6 +108,29 @@ namespace IronMandate.Editor
                 request = null;
                 EditorUtility.ClearProgressBar();
             }
+        }
+
+        private static void ConfigureMobileUrp()
+        {
+            string pipelinePath = Destination + "/Settings/PC_RPAsset.asset";
+            var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
+            if (pipeline == null)
+            {
+                Debug.LogWarning("URP asset not found in imported city pack; keeping project render pipeline.");
+                return;
+            }
+
+            pipeline.renderScale = 0.85f;
+            pipeline.msaaSampleCount = 2;
+            pipeline.shadowDistance = 48f;
+            pipeline.mainLightShadowmapResolution = 1024;
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            QualitySettings.renderPipeline = pipeline;
+            QualitySettings.shadowDistance = 48f;
+            QualitySettings.shadowResolution = ShadowResolution.Medium;
+            QualitySettings.antiAliasing = 2;
+            EditorUtility.SetDirty(pipeline);
+            AssetDatabase.SaveAssets();
         }
 
         private static string FindAssetsRoot(string root)
