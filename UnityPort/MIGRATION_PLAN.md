@@ -56,3 +56,12 @@ must be measured on target devices.
 - Initial mobile quality defaults: added; device tuning pending.
 - Playable scene and gameplay systems: not yet ported.
 - Android APK: not yet built.
+
+
+## Prototype implementation update
+- Added a runtime-generated Novograd street block and government building.
+- Added a third-person CharacterController and follow camera.
+- Added a landscape HUD prototype with movement buttons, sprint toggle and right-side touch camera look.
+- Added an Editor initializer to create the Novograd scene, register it in Build Settings and set Android landscape defaults.
+
+This remains a greybox/procedural prototype. It has not yet been imported or compiled by Unity Editor; visual quality and touch behavior require device testing.
