@@ -245,7 +245,7 @@ namespace IronMandate.Editor
             if (sceneVehicle == null)
                 throw new InvalidOperationException("Could not instantiate the presidential vehicle prefab.");
             sceneVehicle.name = "Vehicle — Presidential SUV";
-            sceneVehicle.transform.position = scenePlayer.transform.position + scenePlayer.transform.right * 5f;
+            sceneVehicle.transform.position = scenePlayer.transform.position + scenePlayer.transform.right * 2.5f;
             sceneVehicle.transform.rotation = scenePlayer.transform.rotation;
 
             string playablePath = "Assets/Scenes/Novograd_Playable.unity";
