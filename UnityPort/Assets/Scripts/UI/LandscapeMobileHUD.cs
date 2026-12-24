@@ -58,6 +58,12 @@ namespace IronMandate.UI
                         moveFingerId = fingerId;
                         moveOrigin = position;
                     }
+                    else if (position.x >= Screen.width * 0.78f &&
+                             position.y > Screen.height * 0.30f &&
+                             position.y < Screen.height * 0.45f)
+                    {
+                        // Reserved for the vehicle interaction button.
+                    }
                     else if (position.x >= Screen.width * 0.48f)
                     {
                         lookFingerId = fingerId;
