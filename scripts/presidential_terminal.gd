@@ -258,4 +258,5 @@ func apply_persistent_state(data: Dictionary) -> void:
     if saved_log is Array:
         for entry in saved_log:
             decree_log.append(str(entry))
-    _refresh()
+    if is_node_ready():
+        _refresh()
