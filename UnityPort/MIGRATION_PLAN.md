@@ -59,12 +59,12 @@ must be measured on target devices.
 
 
 ## Prototype implementation update
-- Added a runtime-generated Novograd street block and government building.
-- Added a third-person CharacterController and follow camera.
-- Added a landscape HUD prototype with movement buttons, sprint toggle and right-side touch camera look.
-- Added an Editor initializer to create the Novograd scene, register it in Build Settings and set Android landscape defaults.
+- The initial runtime-generated street block and placeholder geometry were removed from the Unity port. They are superseded by the authored CC0 city importer described below.
+- Third-person CharacterController and follow camera are source implementations; Unity compile and runtime are not yet verified.
+- Landscape HUD now reads movement, camera and sprint touch zones through the Input System. Device behavior remains untested.
+- The Editor initializer creates the project scene scaffold, registers a default scene when needed and sets Android landscape defaults.
 
-This remains a greybox/procedural prototype. It has not yet been imported or compiled by Unity Editor; visual quality and touch behavior require device testing.
+The Unity source is not a verified playable build until it has been imported, compiled and exercised in Unity Editor.
 
 
 ## Art pipeline update — 2.1
@@ -77,3 +77,11 @@ The city pack is stylized rather than photorealistic, but uses authored meshes a
 
 - Editor baseline aligned with the authored city source project: Unity 6.3.11f1 and URP 17.3.0.
 - Character importer now requires the imported Community City scene to be active, preventing accidental player setup in an empty scene.
+
+
+## Quality and Android pipeline update — 2.2
+- Added a Unity Editor audit for the playable scene, player prefab, Humanoid skinned mesh, URP assignment, Android application identifier and Build Settings.
+- Added a guarded Android APK build method using BuildPipeline, ARM64 and IL2CPP; build is blocked when the audit reports errors or Android Build Support is missing.
+- Added a manual GitHub Actions workflow for Unity 6.3.11f1. It requires UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets.
+- The previous Godot APK workflow was removed; the Godot prototype remains available through a separate manual legacy validation workflow.
+- Importers, audit, Unity compilation, Android build and device runtime have not yet been executed. The Android APK is not available yet.
