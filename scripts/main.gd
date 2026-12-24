@@ -104,13 +104,13 @@ func _process(delta: float) -> void:
         if save_clock >= 5.0:
             save_clock = 0.0
             _save_game()
-        var near_limo := not is_in_personal_car and (is_in_limo or player.global_position.distance_to(motorcade.limo.global_position) <= 4.5)
+        var near_limo: bool = not is_in_personal_car and (is_in_limo or player.global_position.distance_to(motorcade.limo.global_position) <= 4.5)
         hud.show_vehicle_interact(near_limo,is_in_limo)
-        var near_personal := is_in_personal_car or player.global_position.distance_to(personal_car.global_position) <= 4.0
+        var near_personal: bool = is_in_personal_car or player.global_position.distance_to(personal_car.global_position) <= 4.0
         hud.show_personal_vehicle_interact(near_personal,is_in_personal_car)
         if is_in_personal_car:
             _drive_personal_car(delta)
-        var near_desk := player.global_position.distance_to(government_desk.global_position) <= 3.2 and not is_in_limo
+        var near_desk: bool = player.global_position.distance_to(government_desk.global_position) <= 3.2 and not is_in_limo
         hud.show_desk_interact(near_desk)
         _update_nearest_npc()
         _update_operation_state()
