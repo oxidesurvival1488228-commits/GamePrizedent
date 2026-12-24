@@ -256,7 +256,7 @@ namespace IronMandate.Editor
                 new EditorBuildSettingsScene(playablePath, true)
             };
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.ironmandate.veloria");
-            PlayerSettings.bundleVersion = "2.2.0";
+            PlayerSettings.bundleVersion = "2.3.0";
             AssetDatabase.SaveAssets();
 
             Debug.Log("Imported humanoid FBX and created the player prefab and landscape playable scene.");
