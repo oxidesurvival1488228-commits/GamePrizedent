@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Networking;
+using UnityEngine.SceneManagement;
 using IronMandate.Player;
 using IronMandate.UI;
 
@@ -142,7 +143,7 @@ namespace IronMandate.Editor
             PrefabUtility.SaveAsPrefabAsset(playerRoot, prefabFolder + "/Player_President_Male.prefab");
             UnityEngine.Object.DestroyImmediate(playerRoot);
 
-            var scene = UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene();
+            var scene = SceneManager.GetActiveScene();
             if (!scene.IsValid() || !scene.isLoaded)
                 throw new InvalidOperationException("Open the imported Novograd city scene before importing the character.");
 
@@ -150,6 +151,11 @@ namespace IronMandate.Editor
                 AssetDatabase.LoadAssetAtPath<GameObject>(prefabFolder + "/Player_President_Male.prefab"));
             scenePlayer.name = "Player — Президент";
             scenePlayer.transform.position = new Vector3(0f, 0.05f, 0f);
+
+            foreach (Camera existingCamera in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                existingCamera.enabled = false;
+            foreach (AudioListener existingListener in UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+                existingListener.enabled = false;
 
             var cameraObject = new GameObject("Main Camera — Third Person");
             cameraObject.tag = "MainCamera";
@@ -196,9 +202,13 @@ namespace IronMandate.Editor
                 material.EnableKeyword("_NORMALMAP");
             }
 
-            const string materialPath = "Assets/Materials/Characters";
-            Directory.CreateDirectory(materialPath);
-            AssetDatabase.CreateAsset(material, materialPath + "/M_Quaternius_President.mat");
+            const string materialFolder = "Assets/Materials/Characters";
+            const string materialPath = materialFolder + "/M_Quaternius_President.mat";
+            Directory.CreateDirectory(materialFolder);
+            AssetDatabase.Refresh();
+            if (AssetDatabase.LoadAssetAtPath<Material>(materialPath) != null)
+                AssetDatabase.DeleteAsset(materialPath);
+            AssetDatabase.CreateAsset(material, materialPath);
             return material;
         }
 
