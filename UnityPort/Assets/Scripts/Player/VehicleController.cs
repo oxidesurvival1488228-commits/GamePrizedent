@@ -8,7 +8,7 @@ namespace IronMandate.Player
     {
         [SerializeField] private Transform seatAnchor;
         [SerializeField] private Transform cameraAnchor;
-        [SerializeField, Min(100f)] private float acceleration = 7800f;
+        [SerializeField, Min(100f)] private float acceleration = 9.5f;
         [SerializeField, Min(1f)] private float maximumForwardSpeed = 24f;
         [SerializeField, Min(1f)] private float maximumReverseSpeed = 7f;
         [SerializeField, Min(1f)] private float steeringDegrees = 82f;
@@ -94,7 +94,7 @@ namespace IronMandate.Player
             }
 
             float throttle = input.y * (boost ? 1.25f : 1f);
-            body.AddForce(transform.forward * throttle * acceleration * Time.fixedDeltaTime,
+            body.AddForce(transform.forward * throttle * acceleration,
                 ForceMode.Acceleration);
 
             Vector3 localVelocity = transform.InverseTransformDirection(body.velocity);
