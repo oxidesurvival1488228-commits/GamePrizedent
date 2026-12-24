@@ -8,7 +8,7 @@ namespace IronMandate.Player
     {
         [SerializeField] private Transform seatAnchor;
         [SerializeField] private Transform cameraAnchor;
-        [SerializeField, Min(100f)] private float acceleration = 9.5f;
+        [SerializeField, Min(0.1f)] private float acceleration = 9.5f;
         [SerializeField, Min(1f)] private float maximumForwardSpeed = 24f;
         [SerializeField, Min(1f)] private float maximumReverseSpeed = 7f;
         [SerializeField, Min(1f)] private float steeringDegrees = 82f;
