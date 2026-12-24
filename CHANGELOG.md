@@ -8,7 +8,7 @@
 - Импортёр персонажей получил staging-загрузку, контроль Humanoid Avatar/SkinnedMeshRenderer, защиту от частичных файлов и повторного дублирования игрока.
 - Источники городского набора и Quaternius mirror закреплены на конкретных commit SHA для воспроизводимого импорта.
 - Аудит дополнен проверками Humanoid Avatar, ARM64, IL2CPP, минимального Android API и APK вместо AAB.
-- Подключён источник Quaternius Universal Animation Library (CC0): импорт Idle_Loop, Walk_Loop, Sprint_Loop и создание Animator Blend Tree.
+- Подключён источник Quaternius Universal Animation Library (CC0): импорт Idle_Loop, Walk_Loop, Sprint_Loop, retarget на Avatar игрока и создание Animator Blend Tree.
 - Контроллер движения передаёт параметр Speed в Animator; Editor setup включает новый Input System автоматически.
 - Добавлен Kenney luxury SUV prefab из CC0 City Kit: Rigidbody, BoxCollider, управление газом/реверсом/рулём, камера, посадка и выход.
 - Добавлена мобильная кнопка взаимодействия с автомобилем; аудит проверяет prefab SUV и его присутствие в playable-сцене.
