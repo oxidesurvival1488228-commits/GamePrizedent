@@ -228,3 +228,34 @@ func _build_weapon_view() -> void:
     grip_mat.albedo_color = Color(0.12,0.085,0.055)
     grip.material_override = grip_mat
     weapon_view.add_child(grip)
+
+
+func get_persistent_state() -> Dictionary:
+    return {
+        "health": health,
+        "ammo_in_magazine": ammo_in_magazine,
+        "reserve_ammo": reserve_ammo,
+        "body_rotation": rotation,
+        "head_rotation": head.rotation
+    }
+
+func apply_persistent_state(data: Dictionary) -> void:
+    health = clampf(float(data.get("health", health)), 0.0, max_health)
+    ammo_in_magazine = clampi(int(data.get("ammo_in_magazine", ammo_in_magazine)), 0, magazine_size)
+    reserve_ammo = clampi(int(data.get("reserve_ammo", reserve_ammo)), 0, 999)
+    var saved_body_rotation: Variant = data.get("body_rotation", rotation)
+    if saved_body_rotation is Vector3:
+        rotation = saved_body_rotation
+    var saved_head_rotation: Variant = data.get("head_rotation", head.rotation)
+    if saved_head_rotation is Vector3:
+        head.rotation.x = clampf(saved_head_rotation.x, deg_to_rad(-80), deg_to_rad(80))
+        head.rotation.y = saved_head_rotation.y
+        head.rotation.z = saved_head_rotation.z
+    is_reloading = false
+    reload_clock = 0.0
+    update_persistent_hud()
+
+func update_persistent_hud() -> void:
+    if hud != null:
+        hud.update_health(health, max_health)
+        hud.update_ammo(ammo_in_magazine, reserve_ammo, magazine_size, "Пистолет")
