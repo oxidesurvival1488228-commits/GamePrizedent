@@ -1,33 +1,42 @@
-# Сборка Android APK
+# Сборка IRON MANDATE — Unity Android
 
 ## Требования
-- Godot 4.x (рекомендуется актуальная стабильная версия 4.x).
-- Совпадающие Export Templates для установленной версии Godot.
-- Android SDK: Platform Tools, Build Tools и Android Platform.
-- JDK 17 (проверьте требования конкретной версии Godot).
-- Для release-сборки — собственный keystore. Не добавлять keystore и пароли в Git.
+- Unity **6.3.11f1**.
+- Android Build Support, Android SDK & NDK Tools и OpenJDK, установленные через Unity Hub.
+- Импортированные городская сцена и Quaternius humanoid assets.
+- Для GitHub Actions: секреты UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD.
 
-## Настройка Godot
-1. Откройте Project Manager → Import и выберите `project.godot`.
-2. Откройте проект и убедитесь, что главная сцена запускается без ошибок.
-3. Установите Export Templates через Editor → Manage Export Templates.
-4. Откройте Editor Settings → Export → Android и укажите пути к Android SDK и JDK.
-5. Откройте Project → Export, добавьте Android preset (если он отсутствует) и проверьте параметры.
-6. Для первого теста используйте debug APK и архитектуру arm64-v8a.
-7. Установите APK на устройство и проверьте управление, ориентацию, звук и стабильность.
+## Подготовка проекта
+1. Откройте UnityPort в Unity Hub и дождитесь импорта пакетов.
+2. Запустите IRON MANDATE → Install CC0 City Assets (90 MB).
+3. После завершения откройте меню IRON MANDATE → Import CC0 Humanoid Characters.
+4. Запустите IRON MANDATE → Quality → Run Project Audit.
+5. Проверьте Builds/Reports/project-audit.txt. Сборка запрещена, если аудит находит ошибки.
+6. Проверьте сцену Assets/Scenes/Novograd_Playable.unity вручную в Editor.
 
-## Настройки проекта
-- Ориентация: landscape.
-- Renderer: Compatibility (мобильный профиль).
-- Архитектура для современных Android-устройств: arm64-v8a.
-- Package name должен быть уникальным перед публикацией.
-- Release APK должен быть подписан собственным keystore.
+## Локальная сборка
+Запустите метод IronMandate.Editor.UnityProjectPipeline.BuildAndroid из Unity Editor/командной строки.
 
-## Текущее состояние
-Экспортный preset — стартовая конфигурация, не подтверждённая фактической сборкой. Android SDK/JDK и Export Templates в репозитории не хранятся. APK не считается готовым, пока он не собран и не проверен на устройстве.
+Выходной путь:
+UnityPort/Builds/Android/IRON-MANDATE.apk
 
-## Типовые проблемы
-- Ошибка шаблонов: установите Export Templates той же версии, что и редактор Godot.
-- Ошибка SDK/JDK: перепроверьте пути и совместимость версий.
-- APK не устанавливается: проверьте архитектуру, подпись и package name.
-- Чёрный экран/низкий FPS: проверьте Renderer Compatibility, освещение, текстуры и логи Android.
+Параметры Android:
+- Package ID: com.ironmandate.veloria
+- Ориентация: Landscape
+- Целевая платформа: Android
+- Тип артефакта: APK
+
+## GitHub Actions
+Workflow .github/workflows/unity-android-build.yml запускается вручную через Actions → Unity Android build → Run workflow. Перед запуском добавьте Unity license credentials в Settings → Secrets and variables → Actions. Workflow использует Unity 6.3.11f1 и вызывает тот же audit/build method, что и локальная сборка.
+
+## Важные ограничения
+- Импортёры скачивают внешние CC0-ассеты; пока они не были выполнены в Unity Editor, нужных FBX/текстур/сцены в проекте нет.
+- GitHub Actions не может заменить ручную визуальную проверку сцены и тест на физическом Android-устройстве.
+- APK считается готовым только после успешного BuildReport и проверки установки/запуска.
+- Старый project.godot относится к предыдущему Godot-прототипу и не используется для текущей Unity APK.
+
+## Диагностика
+- Compile errors: откройте Console и исправьте первую ошибку по порядку.
+- Audit failures: следуйте подсказкам в Builds/Reports/project-audit.txt.
+- Missing Android module: установите Android Build Support через Unity Hub для точной версии Editor.
+- Missing imported assets: повторите соответствующий importer в Unity Editor.
